@@ -1,12 +1,25 @@
+import 'package:app_ql_chi_tieu_nhom/home.dart';
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const RunApp());
+}
+
+class RunApp extends StatelessWidget{
+  const RunApp ({super.key});
+
+  @override
+  Widget build(BuildContext context){
+    return MaterialApp(
+      title: 'App',
+      debugShowCheckedModeBanner: false,
+      home: Home(),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
