@@ -1,4 +1,6 @@
 import 'package:app_ql_chi_tieu_nhom/home.dart';
+import 'package:app_ql_chi_tieu_nhom/thanhtoan.dart';
+import 'package:app_ql_chi_tieu_nhom/thongtincanhan.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -14,6 +16,7 @@ class RunApp extends StatelessWidget{
       title: 'App',
       debugShowCheckedModeBanner: false,
       home: Home(),
+      //home: PaymentScreen(),
     );
   }
 }
