@@ -1,108 +1,159 @@
+import 'package:app_ql_chi_tieu_nhom/dangky.dart';
+import 'package:app_ql_chi_tieu_nhom/home.dart';
 import 'package:flutter/material.dart';
 
-class LoginScreen extends StatelessWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+class Login extends StatelessWidget {
+  const Login({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: LoginPage(),
+      routes: {'/dangky': (context) => SignUp(), '/home': (context) => Home()},
+    );
+  }
+}
+
+class LoginPage extends StatefulWidget {
+  @override
+  _LoginPageState createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  void _showLoginSuccessDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Thông báo'),
+          content: Text('Bạn đã đăng nhập thành công!'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Đóng hộp thoại
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => Home()),
+                  (Route<dynamic> route) => false,
+                ); // Chuyển trang home.dart và xoá lịch sử quay lại trang đăng nhập
+              },
+              child: Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(16.0),
-            color: Colors.green,
-            width: double.infinity,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Quản Lý Chi Tiêu",
-                  style: TextStyle(fontSize: 20, color: Colors.white),
-                ),
-              ],
-            ),
+      body: Container(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('image/background.png'),
+            fit: BoxFit.cover,
           ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.all(16.0),
+        ),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.9),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 10,
+                    offset: Offset(0, 5),
+                  ),
+                ],
+              ),
+              width: 350,
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    "Đăng nhập",
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'ĐĂNG NHẬP',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   TextField(
+                    controller: _emailController,
                     decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.person),
-                      labelText: "Tên tài khoản",
+                      prefixIcon: Icon(Icons.email, color: Colors.blue),
+                      labelText: 'Email',
                       border: OutlineInputBorder(),
                     ),
-                    // The title of the screen is displayed in a bold font.
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 15),
                   TextField(
+                    controller: _passwordController,
                     obscureText: true,
-                    // A small gap is added between the title and the form.
                     decoration: InputDecoration(
-                      // The username field is a text field with a label.
-                      prefixIcon: Icon(Icons.lock),
-                      labelText: "Mật khẩu",
-                      // A prefix icon is displayed at the beginning of the field.
+                      prefixIcon: Icon(Icons.lock, color: Colors.blue),
+                      labelText: 'Mật khẩu',
                       border: OutlineInputBorder(),
                     ),
-                    // The border is an outline border.
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   ElevatedButton(
-                    // A small gap is added between the fields.
-                    onPressed: () {},
-                    // The password field is a text field with a label.
+                    onPressed: () {
+                      _showLoginSuccessDialog(); // Gọi hộp thoại thông báo và chuyển trang
+                    },
                     style: ElevatedButton.styleFrom(
-                      // The text is obscured so that it is not visible to the user.
-                      backgroundColor: Colors.green,
+                      backgroundColor: Colors.blue,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
                       padding: EdgeInsets.symmetric(
-                        // A prefix icon is displayed at the beginning of the field.
-                        horizontal: 100,
+                        horizontal: 115,
                         vertical: 15,
-                        // The border is an outline border.
                       ),
                     ),
-                    child: Text(
-                      // A small gap is added between the fields and the button.
-                      "Đăng Nhập",
+                    child: const Text(
+                      'Đăng Nhập',
                       style: TextStyle(color: Colors.white),
-                      // The button is an elevated button with a green background.
                     ),
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 10),
                   Row(
-                    // The button has some padding around it.
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text("Chưa có tài khoản? "),
-                      GestureDetector(
-                        onTap: () {},
-                        child: Text(
-                          "Đăng Ký",
+                      const Text(
+                        'Chưa có tài khoản? ',
+                        style: TextStyle(color: Colors.black),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/dangky');
+                        },
+                        child: const Text(
+                          'Đăng Ký',
                           style: TextStyle(
-                            color: Colors.green,
+                            color: Colors.blue,
                             fontWeight: FontWeight.bold,
-                            // A small gap is added between the button and the text.
                           ),
-                          // The text is centered horizontally.
                         ),
                       ),
                     ],
-                    // The text is displayed with a default font.
                   ),
-                  // The link is displayed with a bold font.
                 ],
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
