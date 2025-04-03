@@ -118,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                         borderRadius: BorderRadius.circular(30),
                       ),
                       padding: EdgeInsets.symmetric(
-                        horizontal: 115,
+                        horizontal: 50,
                         vertical: 15,
                       ),
                     ),
