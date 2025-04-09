@@ -84,8 +84,8 @@ class _SignUpState extends State<SignUp> {
                   ],
                 ),
                 width: 350,
-                child: SingleChildScrollView(
-                  reverse: true,
+                child: SingleChildScrollView( // thêm cái này
+                  reverse: true, // thêm cái này
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
