@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:app_ql_chi_tieu_nhom/dangnhap.dart';
+import 'package:app_ql_chi_tieu_nhom/views/dangnhap.dart';
 
 class SignUp extends StatefulWidget {
   @override

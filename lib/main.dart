@@ -1,4 +1,4 @@
-import 'package:app_ql_chi_tieu_nhom/dangnhap.dart';
+import 'package:app_ql_chi_tieu_nhom/views/dangnhap.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -14,7 +14,7 @@ class RunApp extends StatelessWidget{
       title: 'App',
       debugShowCheckedModeBanner: false,
       home: Login(),
-      //home: PaymentScreen(),
+      //home: PaymentPageScreen(),
     );
   }
 }

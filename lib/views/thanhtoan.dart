@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:app_ql_chi_tieu_nhom/lichsuthanhtoan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});

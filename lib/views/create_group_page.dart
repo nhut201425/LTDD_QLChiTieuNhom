@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'friend.dart';
-import 'group.dart';
-
-void main() {
-  runApp(MyApp());
-}
+import '../models/friend.dart';
+import '../models/group.dart';
 
 /// MyApp sử dụng theme lấy cảm hứng từ Eva Unit-01
-class MyApp extends StatelessWidget {
+class CreateGroupPageScreen extends StatelessWidget {
+  
   // Tạo theme với tông màu chủ đạo mạnh mẽ
   final ThemeData evaTheme = ThemeData(
     primaryColor: Color(0xFF6A0DAD), // Sắc tím đậm

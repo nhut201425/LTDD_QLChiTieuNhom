@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
-import 'group.dart';
-import 'friend.dart';
+import '../models/group.dart';
+import '../models/friend.dart';
 import 'package:intl/intl.dart'; // để định dạng số tiền
 
-void main() {
-  runApp(MyApp());
-}
-
-class MyApp extends StatelessWidget {
+class PaymentPageScreen extends StatelessWidget {
   // Tạo dữ liệu nhóm mẫu
   final Group sampleGroup = Group(
     id: 'group1',

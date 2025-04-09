@@ -1,5 +1,5 @@
-import 'package:app_ql_chi_tieu_nhom/dangky.dart';
-import 'package:app_ql_chi_tieu_nhom/home.dart';
+import 'package:app_ql_chi_tieu_nhom/views/dangky.dart';
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
 
 class Login extends StatelessWidget {
