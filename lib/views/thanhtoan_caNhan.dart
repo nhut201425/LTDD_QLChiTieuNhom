@@ -1,5 +1,6 @@
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
-import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
@@ -13,10 +14,23 @@ class _PaymentScreenState extends State<PaymentScreen> {
   int? _selectedPaymentMethod;
 
   void _onItemTapped(int index) {
+  if (index == 2) {
     setState(() {
       _selectedIndex = index;
     });
+  } else if (index == 0) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
+    );
+  } else if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
   }
+  }
+  
 
   @override
   Widget build(BuildContext context) {

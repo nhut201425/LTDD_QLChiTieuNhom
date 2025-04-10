@@ -1,3 +1,7 @@
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/create_group_page.dart';
 import 'package:flutter/material.dart';
 
 class Home extends StatefulWidget {
@@ -10,7 +14,7 @@ class Home extends StatefulWidget {
 class ListItem extends StatelessWidget {
   final int index;
 
-  const ListItem({required this.index});
+  const ListItem({super.key, required this.index});
 
   @override
   Widget build(BuildContext context) {
@@ -64,13 +68,26 @@ class ListItem extends StatelessWidget {
 }
 
 class _HomeState extends State<Home> {
-  int _selectedIndex = 0;
+  int _selectedIndex = 1;
 
   void _onItemTapped(int index) {
+  if (index == 1) {
     setState(() {
       _selectedIndex = index;
     });
+  } else if (index == 0) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentScreen()),
+    );
   }
+}
+
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +95,39 @@ class _HomeState extends State<Home> {
       appBar: AppBar(
         title: Text('My App'),
         backgroundColor: const Color.fromARGB(255, 112, 164, 206),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16.0),
+            child: GestureDetector(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ProfileScreen()),
+                );
+              },
+              child: CircleAvatar(
+                backgroundImage: AssetImage('image/placeholder.jpg'),
+                radius: 18,
+              ),
+            ),
+          ),
+        ],
       ),
+
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => CreateGroupPageScreen()), // Change AddPaymentScreen to your screen name
+          );
+        },
+        
+        backgroundColor: Colors.blue,
+        child: const Icon(Icons.add),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+
+
       body: ListView.builder(
         itemCount: 5,
         itemBuilder: (context, index) {

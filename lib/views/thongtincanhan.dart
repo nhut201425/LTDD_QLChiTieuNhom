@@ -1,3 +1,6 @@
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:flutter/material.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -8,13 +11,29 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  int _selectedIndex = 2; // Đánh dấu đang ở tab "Thông tin cá nhân"
+  // không đánh dấu icon nào
 
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+  if (index == 0) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen())
+    );
+    
+  } else if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentScreen()),
+    );
   }
+}
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -70,10 +89,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
         ],
-        currentIndex: _selectedIndex,
-        selectedItemColor: Colors.blue,
+        currentIndex: 0, // valid index
+        selectedItemColor: Colors.grey, // visually disables highlight
+        unselectedItemColor: Colors.grey,
         onTap: _onItemTapped,
       ),
+
     );
   }
 

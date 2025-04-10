@@ -1,4 +1,6 @@
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
   const PaymentHistoryScreen({super.key});
@@ -8,13 +10,25 @@ class PaymentHistoryScreen extends StatefulWidget {
 }
 
 class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
-  int _selectedIndex = 2;
+  int _selectedIndex = 0;
 
   void _onItemTapped(int index) {
+  if (index == 0) {
     setState(() {
       _selectedIndex = index;
     });
+  } else if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentScreen()),
+    );
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +60,10 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
           );
         },
       ),
+
       bottomNavigationBar: BottomNavigationBar(
-        items: const [
+        items: const <BottomNavigationBarItem>[
+          
           BottomNavigationBarItem(
             icon: Icon(Icons.money),
             label: 'Tra cứu nợ',
@@ -57,8 +73,8 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
             label: 'Trang chủ',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.history),
-            label: 'Lịch sử',
+            icon: Icon(Icons.person),
+            label: 'Thanh toán',
           ),
         ],
         currentIndex: _selectedIndex,
