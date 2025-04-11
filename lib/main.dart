@@ -1,8 +1,17 @@
+import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/dangnhap.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const RunApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => GroupProvider()),
+      ],
+      child: const RunApp(),
+      ),
+  );
 }
 
 class RunApp extends StatelessWidget{
@@ -14,7 +23,7 @@ class RunApp extends StatelessWidget{
       title: 'App',
       debugShowCheckedModeBanner: false,
       home: Login(),
-      //home: PaymentPageScreen(),
+      //home: Home(),
     );
   }
 }

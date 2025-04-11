@@ -1,20 +1,22 @@
+import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/create_group_page.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class Home extends StatefulWidget {
-    const Home ({super.key});
+  const Home({super.key});
 
   @override
   State<Home> createState() => _HomeState();
 }
 
 class ListItem extends StatelessWidget {
-  final int index;
+  final String groupName;
 
-  const ListItem({super.key, required this.index});
+  const ListItem({super.key, required this.groupName});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +38,7 @@ class ListItem extends StatelessWidget {
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.only(
+              borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(10),
                 bottomLeft: Radius.circular(10),
               ),
@@ -50,13 +52,9 @@ class ListItem extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.all(10.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('Item \$index', style: TextStyle(fontWeight: FontWeight.bold)),
-                    Text('Subtitle \$index'),
-                  ],
+                child: Text(
+                  groupName,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
               ),
             ),
@@ -70,30 +68,39 @@ class ListItem extends StatelessWidget {
 class _HomeState extends State<Home> {
   int _selectedIndex = 1;
 
-  void _onItemTapped(int index) {
-  if (index == 1) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  } else if (index == 0) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
-    );
-  } else if (index == 2) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const PaymentScreen()),
-    );
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() =>
+      Provider.of<GroupProvider>(context, listen: false).loadGroups());
   }
-}
 
+  void _onItemTapped(int index) {
+    if (index == 1) {
+      setState(() {
+        _selectedIndex = index;
+      });
+    } else if (index == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
+      );
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const PaymentScreen()),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final groupProvider = Provider.of<GroupProvider>(context);
+    final groups = groupProvider.groups;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('My App'),
+        title: const Text('Nhóm của tôi'),
         backgroundColor: const Color.fromARGB(255, 112, 164, 206),
         actions: [
           Padding(
@@ -105,7 +112,7 @@ class _HomeState extends State<Home> {
                   MaterialPageRoute(builder: (context) => const ProfileScreen()),
                 );
               },
-              child: CircleAvatar(
+              child: const CircleAvatar(
                 backgroundImage: AssetImage('image/placeholder.jpg'),
                 radius: 18,
               ),
@@ -118,27 +125,25 @@ class _HomeState extends State<Home> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => CreateGroupPageScreen()), // Change AddPaymentScreen to your screen name
+            MaterialPageRoute(builder: (context) => CreateGroupPageScreen()),
           );
         },
-        
         backgroundColor: Colors.blue,
         child: const Icon(Icons.add),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
 
-
-      body: ListView.builder(
-        itemCount: 5,
-        itemBuilder: (context, index) {
-          return ListItem(index: index);
-        },
-      ),
-
+      body: groups.isEmpty
+          ? const Center(child: Text("Không có nhóm nào"))
+          : ListView.builder(
+              itemCount: groups.length,
+              itemBuilder: (context, index) {
+                return ListItem(groupName: groups[index].name);
+              },
+            ),
 
       bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
-          
+        items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.money),
             label: 'Tra cứu nợ',
