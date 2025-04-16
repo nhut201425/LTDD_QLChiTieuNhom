@@ -1,18 +1,7 @@
-import 'package:app_quan_ly_chi_tieu_nhom/view/lichsuthanhtoan_nhom.dart';
-import 'package:app_quan_ly_chi_tieu_nhom/view/thongtincanhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
 import 'package:flutter/material.dart';
 
-class GroupApp extends StatelessWidget {
-  const GroupApp({Key? key}) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: GroupInfoPage(),
-    );
-  }
-}
 
 class Member {
   final String name;
