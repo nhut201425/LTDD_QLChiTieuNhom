@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/payment_transaction.dart';
 
+void main() {
+  runApp(PaymentHistoryPageScreen());
+}
+
 class PaymentHistoryPageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -145,6 +149,63 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
     return {'total': total, 'totalPaid': totalPaid, 'totalUnpaid': totalUnpaid};
   }
 
+  void showTransactionAlert(PaymentTransaction tx) {
+    showDialog(
+      context: context,
+      builder:
+          (_) => AlertDialog(
+            title: Text("Chi tiết thanh toán"),
+            content: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("👤 Người thanh toán: ${tx.payer}"),
+                  Text("📅 Ngày: ${formatDate(tx.date)}"),
+                  Text("🧾 Loại chi tiêu: ${tx.expenseType}"),
+                  if (tx.description.isNotEmpty)
+                    Text("📝 Mô tả: ${tx.description}"),
+                  SizedBox(height: 8),
+                  Text(
+                    "👥 Người nhận:",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  ...tx.recipients.map(
+                    (r) => Text(
+                      "$r: ${tx.isPaidByRecipient[r]! ? 'Đã thanh toán' : 'Chưa thanh toán'}",
+                      style: TextStyle(
+                        color:
+                            tx.isPaidByRecipient[r]!
+                                ? Colors.green
+                                : Colors.red,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    "💰 Số tiền:",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    formatCurrency(tx.amount),
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.deepOrange,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text("Đóng"),
+              ),
+            ],
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Map<String, double> summary = calculateSummary();
@@ -155,53 +216,53 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
           "Lịch sử thanh toán",
           style: TextStyle(
             fontWeight: FontWeight.bold,
-            color: const Color.fromARGB(255, 6, 232, 14),
+            fontSize: 20,
+            color: Colors.teal,
           ),
         ),
         centerTitle: true,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.black, Color(0xFF6A0DAD)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-        ),
+        backgroundColor: Colors.white,
+        elevation: 2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
         ),
       ),
+
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.black, Color(0xFF6A0DAD).withOpacity(0.8)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
+          color: Color(0xFFF5F7FA), // nền xám sáng nhẹ
         ),
+
         padding: EdgeInsets.all(16),
         child: Column(
           children: [
             Card(
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white,
+              elevation: 4,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
               margin: EdgeInsets.only(bottom: 16),
               child: Padding(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(16.0),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "Tổng hợp số liệu",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6A0DAD),
-                        fontSize: 16,
-                      ),
+                    Row(
+                      children: [
+                        Icon(Icons.insights, color: Colors.teal),
+                        SizedBox(width: 8),
+                        Text(
+                          "Tổng hợp số liệu",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: Colors.teal,
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 8),
+                    SizedBox(height: 12),
                     buildSummaryRow("Tổng chi tiêu:", summary['total']!),
                     buildSummaryRow("Đã thanh toán:", summary['totalPaid']!),
                     buildSummaryRow(
@@ -212,6 +273,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                 ),
               ),
             ),
+
             // Bộ lọc
             Row(
               children: [
@@ -245,10 +307,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                     children: [
                       Text(
                         "Người thanh toán",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       SizedBox(height: 4),
                       buildDropdown(
@@ -268,10 +327,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                     children: [
                       Text(
                         "Loại chi tiêu",
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       SizedBox(height: 4),
                       buildDropdown(
@@ -299,83 +355,37 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                         ),
                       )
                       : ListView.builder(
-                        itemCount: filteredTransactions.length,
-                        itemBuilder: (context, index) {
-                          PaymentTransaction tx = filteredTransactions[index];
-                          return Card(
-                            color: Colors.white.withOpacity(0.9),
-                            margin: EdgeInsets.symmetric(vertical: 8),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: ListTile(
-                              contentPadding: EdgeInsets.all(12),
-                              title: Text(
-                                tx.description,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF6A0DAD),
-                                ),
-                              ),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "Người thanh toán: ${tx.payer}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                  Text(
-                                    "Người nhận: ${tx.recipients.join(', ')}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "Ngày: ${formatDate(tx.date)}",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black54,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "Trạng thái thanh toán:",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                  ...tx.recipients.map((recipient) {
-                                    return Text(
-                                      "${recipient}: ${tx.isPaidByRecipient[recipient]! ? 'Đã thanh toán' : 'Chưa thanh toán'}",
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color:
-                                            tx.isPaidByRecipient[recipient]!
-                                                ? Colors.green
-                                                : Colors.red,
-                                      ),
-                                    );
-                                  }).toList(),
-                                ],
-                              ),
-                              trailing: Text(
-                                formatCurrency(tx.amount),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.deepOrange,
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+  itemCount: filteredTransactions.length,
+  itemBuilder: (context, index) {
+    PaymentTransaction tx = filteredTransactions[index];
+    return Card(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      elevation: 3,
+      margin: EdgeInsets.symmetric(vertical: 8),
+      child: ListTile(
+        contentPadding: EdgeInsets.all(16),
+        onTap: () => showTransactionAlert(tx),
+        title: Text(
+          "${tx.payer} thanh toán",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text("Ngày: ${formatDate(tx.date)}"),
+        trailing: Text(
+          formatCurrency(tx.amount),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: Colors.orange,
+          ),
+        ),
+      ),
+    );
+  },
+),
+
             ),
           ],
         ),
@@ -393,22 +403,19 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 4),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.grey.shade300),
+        ),
       ),
+      style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87),
+      dropdownColor: Colors.white,
+      icon: Icon(Icons.arrow_drop_down, color: Colors.teal),
       onChanged: onChanged,
       items:
           items.map((item) {
-            return DropdownMenuItem(
-              value: item,
-              child: Text(
-                item,
-                style: TextStyle(
-                  fontWeight: FontWeight.bold,
-                  color: Colors.black87,
-                ),
-              ),
-            );
+            return DropdownMenuItem(value: item, child: Text(item));
           }).toList(),
     );
   }
