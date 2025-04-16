@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/payment_transaction.dart';
 
-void main() {
-  runApp(PaymentHistoryPageScreen());
-}
+
 
 class PaymentHistoryPageScreen extends StatelessWidget {
   @override
@@ -230,7 +228,10 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
 
       body: Container(
         decoration: BoxDecoration(
-          color: Color(0xFFF5F7FA), // nền xám sáng nhẹ
+          image: DecorationImage(
+            image: AssetImage('image/background.png'),
+            fit: BoxFit.cover,
+          ),
         ),
 
         padding: EdgeInsets.all(16),
@@ -355,37 +356,36 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPage> {
                         ),
                       )
                       : ListView.builder(
-  itemCount: filteredTransactions.length,
-  itemBuilder: (context, index) {
-    PaymentTransaction tx = filteredTransactions[index];
-    return Card(
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      elevation: 3,
-      margin: EdgeInsets.symmetric(vertical: 8),
-      child: ListTile(
-        contentPadding: EdgeInsets.all(16),
-        onTap: () => showTransactionAlert(tx),
-        title: Text(
-          "${tx.payer} thanh toán",
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Text("Ngày: ${formatDate(tx.date)}"),
-        trailing: Text(
-          formatCurrency(tx.amount),
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 18,
-            color: Colors.orange,
-          ),
-        ),
-      ),
-    );
-  },
-),
-
+                        itemCount: filteredTransactions.length,
+                        itemBuilder: (context, index) {
+                          PaymentTransaction tx = filteredTransactions[index];
+                          return Card(
+                            color: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            elevation: 3,
+                            margin: EdgeInsets.symmetric(vertical: 8),
+                            child: ListTile(
+                              contentPadding: EdgeInsets.all(16),
+                              onTap: () => showTransactionAlert(tx),
+                              title: Text(
+                                "${tx.payer} thanh toán",
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              subtitle: Text("Ngày: ${formatDate(tx.date)}"),
+                              trailing: Text(
+                                formatCurrency(tx.amount),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 18,
+                                  color: Colors.orange,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
             ),
           ],
         ),

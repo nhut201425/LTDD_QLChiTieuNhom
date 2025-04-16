@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/friend.dart';
 import '../models/group.dart';
 
-
+void main() {
+  runApp(CreateGroupPageScreen());
+}
 
 class CreateGroupPageScreen extends StatelessWidget {
   final ThemeData brightTheme = ThemeData(
@@ -199,135 +201,150 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-          child: Card(
-            color: Colors.white,
-            elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('image/background.png'),
+              fit: BoxFit.cover,
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Tạo Nhóm Mới",
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF00BFA6),
-                    ),
-                  ),
-                  SizedBox(height: 24),
-                  TextField(
-                    controller: groupNameController,
-                    decoration: InputDecoration(
-                      labelText: "Tên nhóm",
-                      prefixIcon: Icon(Icons.group, color: Color(0xFF00BFA6)),
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  TextField(
-                    controller: descriptionController,
-                    decoration: InputDecoration(
-                      labelText: "Mô tả (tuỳ chọn)",
-                      prefixIcon: Icon(
-                        Icons.description,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            child: Card(
+              color: Colors.white,
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Tạo Nhóm Mới",
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.bold,
                         color: Color(0xFF00BFA6),
                       ),
                     ),
-                    maxLines: 2,
-                  ),
-                  SizedBox(height: 16),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: ElevatedButton.icon(
-                      onPressed: _showFriendsBottomSheet,
-                      icon: Icon(Icons.person_add),
-                      label: Text("Mời bạn bè"),
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  if (selectedFriends.isNotEmpty)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children:
-                          selectedFriends.map((friend) {
-                            return Chip(
-                              avatar: CircleAvatar(
-                                backgroundImage: NetworkImage(friend.avatarUrl),
-                              ),
-                              label: Text(friend.name),
-                              deleteIcon: Icon(Icons.close, size: 18),
-                              onDeleted: () => _removeFriend(friend),
-                              backgroundColor: Color(0xFFE0F7F4),
-                            );
-                          }).toList(),
-                    ),
-                  SizedBox(height: 16),
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundColor: Color(0xFFE0F7F4),
-                        child: Icon(Icons.photo, color: Color(0xFF00BFA6)),
+                    SizedBox(height: 24),
+                    TextField(
+                      controller: groupNameController,
+                      decoration: InputDecoration(
+                        labelText: "Tên nhóm",
+                        prefixIcon: Icon(Icons.group, color: Color(0xFF00BFA6)),
                       ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            // TODO: Tích hợp chức năng chọn ảnh từ gallery
-                          },
-                          icon: Icon(Icons.camera_alt),
-                          label: Text("Chọn ảnh đại diện"),
+                    ),
+                    SizedBox(height: 16),
+                    TextField(
+                      controller: descriptionController,
+                      decoration: InputDecoration(
+                        labelText: "Mô tả (tuỳ chọn)",
+                        prefixIcon: Icon(
+                          Icons.description,
+                          color: Color(0xFF00BFA6),
                         ),
                       ),
-                    ],
-                  ),
-                  SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        String name = groupNameController.text.trim();
-                        if (name.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text("Vui lòng nhập tên nhóm")),
-                          );
-                          return;
-                        }
-
-                        Group newGroup = Group(
-                          id: DateTime.now().millisecondsSinceEpoch.toString(),
-                          name: name,
-                          description: descriptionController.text.trim(),
-                          members: List<Friend>.from(selectedFriends),
-                        );
-
-                        setState(() {
-                          createdGroups.add(newGroup);
-                        });
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              "Nhóm '$name' đã được tạo với ${selectedFriends.length} bạn bè!",
-                            ),
-                          ),
-                        );
-
-                        _resetForm();
-                      },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Text("Tạo nhóm", style: TextStyle(fontSize: 20)),
+                      maxLines: 2,
+                    ),
+                    SizedBox(height: 16),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ElevatedButton.icon(
+                        onPressed: _showFriendsBottomSheet,
+                        icon: Icon(Icons.person_add),
+                        label: Text("Mời bạn bè"),
                       ),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 16),
+                    if (selectedFriends.isNotEmpty)
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children:
+                            selectedFriends.map((friend) {
+                              return Chip(
+                                avatar: CircleAvatar(
+                                  backgroundImage: NetworkImage(
+                                    friend.avatarUrl,
+                                  ),
+                                ),
+                                label: Text(friend.name),
+                                deleteIcon: Icon(Icons.close, size: 18),
+                                onDeleted: () => _removeFriend(friend),
+                                backgroundColor: Color(0xFFE0F7F4),
+                              );
+                            }).toList(),
+                      ),
+                    SizedBox(height: 16),
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Color(0xFFE0F7F4),
+                          child: Icon(Icons.photo, color: Color(0xFF00BFA6)),
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              // TODO: Tích hợp chức năng chọn ảnh từ gallery
+                            },
+                            icon: Icon(Icons.camera_alt),
+                            label: Text("Chọn ảnh đại diện"),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          String name = groupNameController.text.trim();
+                          if (name.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text("Vui lòng nhập tên nhóm")),
+                            );
+                            return;
+                          }
+
+                          Group newGroup = Group(
+                            id:
+                                DateTime.now().millisecondsSinceEpoch
+                                    .toString(),
+                            name: name,
+                            description: descriptionController.text.trim(),
+                            members: List<Friend>.from(selectedFriends),
+                          );
+
+                          setState(() {
+                            createdGroups.add(newGroup);
+                          });
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                "Nhóm '$name' đã được tạo với ${selectedFriends.length} bạn bè!",
+                              ),
+                            ),
+                          );
+
+                          _resetForm();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Text(
+                            "Tạo nhóm",
+                            style: TextStyle(fontSize: 20),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
