@@ -2,62 +2,60 @@ import 'package:flutter/material.dart';
 import '../models/friend.dart';
 import '../models/group.dart';
 
-/// MyApp sử dụng theme lấy cảm hứng từ Eva Unit-01
+void main() {
+  runApp(CreateGroupPageScreen());
+}
+
 class CreateGroupPageScreen extends StatelessWidget {
-  
-  // Tạo theme với tông màu chủ đạo mạnh mẽ
-  final ThemeData evaTheme = ThemeData(
-    primaryColor: Color(0xFF6A0DAD), // Sắc tím đậm
-    scaffoldBackgroundColor: Colors.black,
+  final ThemeData brightTheme = ThemeData(
+    primaryColor: Color(0xFF00BFA6),
+    scaffoldBackgroundColor: Color(0xFFF8F9FA),
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
+      backgroundColor: Colors.white,
+      elevation: 2,
       titleTextStyle: TextStyle(
-        color: Colors.white,
+        color: Colors.black87,
         fontSize: 24,
         fontWeight: FontWeight.bold,
       ),
+      iconTheme: IconThemeData(color: Colors.black87),
       centerTitle: true,
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: Color(0xFF6A0DAD),
+        backgroundColor: Color.fromARGB(255, 2, 77, 252),
         foregroundColor: Colors.white,
         textStyle: TextStyle(fontWeight: FontWeight.bold),
-        shadowColor: Colors.redAccent,
-        elevation: 6,
+        elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white.withOpacity(0.8),
+      fillColor: Colors.white,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Color(0xFF6A0DAD)),
+        borderSide: BorderSide(color: Color(0xFF00BFA6)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Color(0xFF6A0DAD), width: 2),
+        borderSide: BorderSide(color: Color(0xFF00BFA6), width: 2),
       ),
-      labelStyle: TextStyle(color: Color(0xFF6A0DAD)),
+      labelStyle: TextStyle(color: Colors.black87),
     ),
   );
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Quản Lý Chi Tiêu Nhóm - Eva Theme',
+      title: 'Quản Lý Chi Tiêu Nhóm - Giao Diện Sáng',
       debugShowCheckedModeBanner: false,
-      theme: evaTheme,
+      theme: brightTheme,
       home: CreateGroupPage(),
     );
   }
 }
 
-/// Một mô hình bạn bè đơn giản
-
-/// Trang tạo nhóm với chức năng chọn bạn bè từ danh sách mẫu
 class CreateGroupPage extends StatefulWidget {
   @override
   _CreateGroupPageState createState() => _CreateGroupPageState();
@@ -67,11 +65,9 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   final TextEditingController groupNameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
 
-  // Danh sách bạn bè đã chọn
   List<Friend> selectedFriends = [];
   List<Group> createdGroups = [];
 
-  // Danh sách bạn bè mẫu (có thể lấy từ API hoặc database trong thực tế)
   final List<Friend> availableFriends = [
     Friend(
       name: "Alice Nguyen",
@@ -107,11 +103,10 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     super.dispose();
   }
 
-  /// Mở bottom sheet để chọn bạn bè từ danh sách có sẵn
   void _showFriendsBottomSheet() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white.withOpacity(0.95),
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -126,7 +121,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF6A0DAD),
+                  color: Color(0xFF00BFA6),
                 ),
               ),
               SizedBox(height: 16),
@@ -144,7 +139,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                       subtitle: Text(friend.email),
                       trailing:
                           isSelected
-                              ? Icon(Icons.check, color: Color(0xFF6A0DAD))
+                              ? Icon(Icons.check, color: Color(0xFF00BFA6))
                               : null,
                       onTap: () {
                         setState(() {
@@ -182,7 +177,6 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     );
   }
 
-  /// Xoá bạn khỏi danh sách đã chọn
   void _removeFriend(Friend friend) {
     setState(() {
       selectedFriends.remove(friend);
@@ -206,37 +200,19 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Cho phép mở rộng nội dung sau AppBar để tạo hiệu ứng đè lên nền
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text("Tạo Nhóm Mới"),
-        flexibleSpace: Container(
+      body: Center(
+        child: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Colors.black, Color(0xFF6A0DAD)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+            image: DecorationImage(
+              image: AssetImage('image/background.png'),
+              fit: BoxFit.cover,
             ),
           ),
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
-        ),
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.black, Color(0xFF6A0DAD).withOpacity(0.8)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 100, 24, 24),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
             child: Card(
-              color: Colors.white.withOpacity(0.9),
-              elevation: 12,
+              color: Colors.white,
+              elevation: 4,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -250,7 +226,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF6A0DAD),
+                        color: Color(0xFF00BFA6),
                       ),
                     ),
                     SizedBox(height: 24),
@@ -258,7 +234,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                       controller: groupNameController,
                       decoration: InputDecoration(
                         labelText: "Tên nhóm",
-                        prefixIcon: Icon(Icons.group, color: Color(0xFF6A0DAD)),
+                        prefixIcon: Icon(Icons.group, color: Color(0xFF00BFA6)),
                       ),
                     ),
                     SizedBox(height: 16),
@@ -268,23 +244,21 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                         labelText: "Mô tả (tuỳ chọn)",
                         prefixIcon: Icon(
                           Icons.description,
-                          color: Color(0xFF6A0DAD),
+                          color: Color(0xFF00BFA6),
                         ),
                       ),
                       maxLines: 2,
                     ),
                     SizedBox(height: 16),
-                    // Nút mở danh sách bạn bè để chọn
                     Align(
                       alignment: Alignment.centerLeft,
                       child: ElevatedButton.icon(
                         onPressed: _showFriendsBottomSheet,
                         icon: Icon(Icons.person_add),
-                        label: Text("Chọn bạn bè"),
+                        label: Text("Mời bạn bè"),
                       ),
                     ),
                     SizedBox(height: 16),
-                    // Hiển thị danh sách bạn bè đã chọn
                     if (selectedFriends.isNotEmpty)
                       Wrap(
                         spacing: 8,
@@ -300,7 +274,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                                 label: Text(friend.name),
                                 deleteIcon: Icon(Icons.close, size: 18),
                                 onDeleted: () => _removeFriend(friend),
-                                backgroundColor: Color(0xFFE0BBE4),
+                                backgroundColor: Color(0xFFE0F7F4),
                               );
                             }).toList(),
                       ),
@@ -309,8 +283,8 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                       children: [
                         CircleAvatar(
                           radius: 30,
-                          backgroundColor: Color(0xFFE0BBE4),
-                          child: Icon(Icons.photo, color: Color(0xFF6A0DAD)),
+                          backgroundColor: Color(0xFFE0F7F4),
+                          child: Icon(Icons.photo, color: Color(0xFF00BFA6)),
                         ),
                         SizedBox(width: 12),
                         Expanded(
