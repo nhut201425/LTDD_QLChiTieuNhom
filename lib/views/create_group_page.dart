@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/friend.dart';
-import '../models/group.dart';
+import '../models/nguoidung.dart';
+import '../models/nhom.dart';
 
 void main() {
   runApp(CreateGroupPageScreen());
@@ -48,7 +48,7 @@ class CreateGroupPageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Quản Lý Chi Tiêu Nhóm - Giao Diện Sáng',
+      title: 'Quản Lý Chi Tiêu Nhóm',
       debugShowCheckedModeBanner: false,
       theme: brightTheme,
       home: CreateGroupPage(),
@@ -65,34 +65,36 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   final TextEditingController groupNameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
 
-  List<Friend> selectedFriends = [];
-  List<Group> createdGroups = [];
+  List<NguoiDung> selectedUsers = [];
+  List<Groups> createdGroups = [];
 
-  final List<Friend> availableFriends = [
-    Friend(
-      name: "Alice Nguyen",
+  final List<NguoiDung> availableNguoiDung = [
+    NguoiDung(
+      id: 1,
+      hoTen: "Alice Nguyen",
       email: "alice@example.com",
-      avatarUrl: "https://i.pravatar.cc/150?img=1",
+      matKhau: "123456",
+      soTaiKhoan: "1234567890",
+      nganHang: "Vietcombank",
+      avatar: "https://i.pravatar.cc/150?img=1",
     ),
-    Friend(
-      name: "Bob Tran",
+    NguoiDung(
+      id: 2,
+      hoTen: "Bob Tran",
       email: "bob@example.com",
-      avatarUrl: "https://i.pravatar.cc/150?img=2",
+      matKhau: "123456",
+      soTaiKhoan: "9876543210",
+      nganHang: "TPBank",
+      avatar: "https://i.pravatar.cc/150?img=2",
     ),
-    Friend(
-      name: "Charlie Le",
+    NguoiDung(
+      id: 3,
+      hoTen: "Charlie Le",
       email: "charlie@example.com",
-      avatarUrl: "https://i.pravatar.cc/150?img=3",
-    ),
-    Friend(
-      name: "David Pham",
-      email: "david@example.com",
-      avatarUrl: "https://i.pravatar.cc/150?img=4",
-    ),
-    Friend(
-      name: "Eva Hoang",
-      email: "eva@example.com",
-      avatarUrl: "https://i.pravatar.cc/150?img=5",
+      matKhau: "123456",
+      soTaiKhoan: "555666777",
+      nganHang: "ACB",
+      avatar: "https://i.pravatar.cc/150?img=3",
     ),
   ];
 
@@ -127,16 +129,16 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
               SizedBox(height: 16),
               Expanded(
                 child: ListView.builder(
-                  itemCount: availableFriends.length,
+                  itemCount: availableNguoiDung.length,
                   itemBuilder: (context, index) {
-                    Friend friend = availableFriends[index];
-                    bool isSelected = selectedFriends.contains(friend);
+                    NguoiDung user = availableNguoiDung[index];
+                    bool isSelected = selectedUsers.contains(user);
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundImage: NetworkImage(friend.avatarUrl),
+                        backgroundImage: NetworkImage(user.avatar ?? ""),
                       ),
-                      title: Text(friend.name),
-                      subtitle: Text(friend.email),
+                      title: Text(user.hoTen),
+                      subtitle: Text(user.email),
                       trailing:
                           isSelected
                               ? Icon(Icons.check, color: Color(0xFF00BFA6))
@@ -144,20 +146,16 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                       onTap: () {
                         setState(() {
                           if (isSelected) {
-                            selectedFriends.remove(friend);
+                            selectedUsers.remove(user);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text("Đã hủy chọn ${friend.name}"),
-                                duration: Duration(seconds: 1),
+                                content: Text("Đã hủy chọn ${user.hoTen}"),
                               ),
                             );
                           } else {
-                            selectedFriends.add(friend);
+                            selectedUsers.add(user);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Đã thêm ${friend.name}"),
-                                duration: Duration(seconds: 1),
-                              ),
+                              SnackBar(content: Text("Đã thêm ${user.hoTen}")),
                             );
                           }
                         });
@@ -177,13 +175,13 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     );
   }
 
-  void _removeFriend(Friend friend) {
+  void _removeFriend(NguoiDung friend) {
     setState(() {
-      selectedFriends.remove(friend);
+      selectedUsers.remove(friend);
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text("Đã hủy chọn ${friend.name}"),
+        content: Text("Đã hủy chọn ${friend.hoTen}"),
         duration: Duration(seconds: 1),
       ),
     );
@@ -193,7 +191,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     groupNameController.clear();
     descriptionController.clear();
     setState(() {
-      selectedFriends.clear();
+      selectedUsers.clear();
     });
   }
 
@@ -258,19 +256,17 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                       ),
                     ),
                     SizedBox(height: 16),
-                    if (selectedFriends.isNotEmpty)
+                    if (selectedUsers.isNotEmpty)
                       Wrap(
                         spacing: 8,
                         runSpacing: 8,
                         children:
-                            selectedFriends.map((friend) {
+                            selectedUsers.map((friend) {
                               return Chip(
                                 avatar: CircleAvatar(
-                                  backgroundImage: NetworkImage(
-                                    friend.avatarUrl,
-                                  ),
+                                  backgroundImage: NetworkImage(friend.avatar!),
                                 ),
-                                label: Text(friend.name),
+                                label: Text(friend.hoTen),
                                 deleteIcon: Icon(Icons.close, size: 18),
                                 onDeleted: () => _removeFriend(friend),
                                 backgroundColor: Color(0xFFE0F7F4),
@@ -310,14 +306,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                             return;
                           }
 
-                          Group newGroup = Group(
-                            id:
-                                DateTime.now().millisecondsSinceEpoch
-                                    .toString(),
-                            name: name,
-                            description: descriptionController.text.trim(),
-                            members: List<Friend>.from(selectedFriends),
-                          );
+                          Groups newGroup = Groups(id: 1, name: name);
 
                           setState(() {
                             createdGroups.add(newGroup);
@@ -326,7 +315,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                "Nhóm '$name' đã được tạo với ${selectedFriends.length} bạn bè!",
+                                "Nhóm '$name' đã được tạo với ${selectedUsers.length} bạn bè!",
                               ),
                             ),
                           );
