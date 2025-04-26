@@ -1,37 +1,13 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:path/path.dart';
-import '../models/NguoiDung.dart';
+import '../database/db_helper.dart';
+import '../models/nguoidung.dart';
 
 class NguoiDungDBHelper {
   static final NguoiDungDBHelper _instance = NguoiDungDBHelper._internal();
   factory NguoiDungDBHelper() => _instance;
   NguoiDungDBHelper._internal();
 
-  static Database? _database;
-
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    return await _initDB();
-  }
-
-  Future<Database> _initDB() async {
-    final path = join(await getDatabasesPath(), 'app_ql_group.db');
-    return await openDatabase(path, version: 1, onCreate: _onCreate);
-  }
-
-  Future _onCreate(Database db, int version) async {
-    await db.execute('''
-      CREATE TABLE NguoiDung (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        HoTen TEXT,
-        Email TEXT,
-        MatKhau TEXT,
-        SoTaiKhoan TEXT,
-        NganHang TEXT,
-        Avatar TEXT
-      )
-    ''');
-  }
+  Future<Database> get database async => await DatabaseHelper().database;
 
   // Thêm người dùng mới
   Future<int> insertNguoiDung(NguoiDung nguoiDung) async {
@@ -40,7 +16,7 @@ class NguoiDungDBHelper {
   }
 
   // Lấy tất cả người dùng
-  Future<List<NguoiDung>> getAllNguoiDung() async {
+  Future<List<NguoiDung>> getNguoiDungs() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('NguoiDung');
     return maps.map((map) => NguoiDung.fromMap(map)).toList();

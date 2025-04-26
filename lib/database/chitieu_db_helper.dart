@@ -1,5 +1,5 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:path/path.dart';
+import '../database/db_helper.dart';
 import '../models/chitieu.dart';
 
 class ChiTieuDBHelper {
@@ -7,34 +7,7 @@ class ChiTieuDBHelper {
   factory ChiTieuDBHelper() => _instance;
   ChiTieuDBHelper._internal();
 
-  static Database? _db;
-
-  Future<Database> get database async {
-    if (_db != null) return _db!;
-    return await _initDB();
-  }
-
-  Future<Database> _initDB() async {
-    final path = join(await getDatabasesPath(), 'app_ql_group.db');
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _onCreate,
-    );
-  }
-
-  Future<void> _onCreate(Database db, int version) async {
-    await db.execute('''
-      CREATE TABLE ChiTieu (
-        ID_ChiTieu INTEGER PRIMARY KEY AUTOINCREMENT,
-        ID_Nhom INTEGER,
-        NguoiThanhToan INTEGER,
-        SoTien REAL,
-        MoTa TEXT,
-        NgayChi TEXT
-      )
-    ''');
-  }
+  Future<Database> get database async => await DatabaseHelper().database;
 
   Future<int> insertChiTieu(ChiTieu ct) async {
     final db = await database;
@@ -59,11 +32,7 @@ class ChiTieuDBHelper {
 
   Future<int> deleteChiTieu(int id) async {
     final db = await database;
-    return await db.delete(
-      'ChiTieu',
-      where: 'ID_ChiTieu = ?',
-      whereArgs: [id],
-    );
+    return await db.delete('ChiTieu', where: 'ID_ChiTieu = ?', whereArgs: [id]);
   }
 
   Future<int> deleteAllChiTieu() async {
