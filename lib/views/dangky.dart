@@ -7,6 +7,8 @@ class SignUp extends StatefulWidget {
 }
 
 class _SignUpState extends State<SignUp> {
+  final _formKey = GlobalKey<FormState>();
+
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -15,7 +17,6 @@ class _SignUpState extends State<SignUp> {
   final TextEditingController _accountNumberController =
       TextEditingController();
 
-  //danh sách ngân hàng
   String? _selectedBank;
   final List<String> _banks = [
     'Vietcombank',
@@ -29,7 +30,8 @@ class _SignUpState extends State<SignUp> {
   ];
 
   void _register() {
-    if (_passwordController.text == _confirmPasswordController.text) {
+    if (_formKey.currentState!.validate()) {
+      // Đăng ký thành công, chỉ hiển thị thông báo
       showDialog(
         context: context,
         builder:
@@ -49,43 +51,40 @@ class _SignUpState extends State<SignUp> {
               ],
             ),
       );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Mật khẩu và xác nhận mật khẩu không khớp!')),
-      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Expanded(
-        child: Container(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage('image/background.png'),
-              fit: BoxFit.cover,
-            ),
+      body: Container(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('image/background.png'),
+            fit: BoxFit.cover,
           ),
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(20.0),
-              child: Container(
-                padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.9),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 10,
-                      offset: Offset(0, 5),
-                    ),
-                  ],
-                ),
-                width: 350,
-                child: SingleChildScrollView( // thêm cái này
-                  reverse: true, // thêm cái này
+        ),
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(20.0),
+            child: Container(
+              padding: EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.9),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 10,
+                    offset: Offset(0, 5),
+                  ),
+                ],
+              ),
+              width: 350,
+              child: SingleChildScrollView(
+                reverse: true,
+                child: Form(
+                  key: _formKey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -99,25 +98,45 @@ class _SignUpState extends State<SignUp> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      TextField(
+                      TextFormField(
                         controller: _fullNameController,
                         decoration: InputDecoration(
                           prefixIcon: Icon(Icons.person, color: Colors.blue),
                           labelText: 'Họ và tên',
                           border: OutlineInputBorder(),
                         ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Nhập họ và tên';
+                          }
+                          if (value.trim().length < 3) {
+                            return 'Họ và tên phải có ít nhất 3 ký tự';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 15),
-                      TextField(
+                      TextFormField(
                         controller: _emailController,
                         decoration: InputDecoration(
                           prefixIcon: Icon(Icons.email, color: Colors.blue),
                           labelText: 'Email',
                           border: OutlineInputBorder(),
                         ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty)
+                            return 'Nhập email';
+                          final emailRegex = RegExp(
+                            r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                          );
+                          if (!emailRegex.hasMatch(value)) {
+                            return 'Email không hợp lệ';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 15),
-                      TextField(
+                      TextFormField(
                         controller: _passwordController,
                         obscureText: true,
                         decoration: InputDecoration(
@@ -125,9 +144,18 @@ class _SignUpState extends State<SignUp> {
                           labelText: 'Mật khẩu',
                           border: OutlineInputBorder(),
                         ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Nhập mật khẩu';
+                          }
+                          if (value.length < 6) {
+                            return 'Mật khẩu phải từ 6 ký tự';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 15),
-                      TextField(
+                      TextFormField(
                         controller: _confirmPasswordController,
                         obscureText: true,
                         decoration: InputDecoration(
@@ -135,9 +163,15 @@ class _SignUpState extends State<SignUp> {
                           labelText: 'Xác nhận mật khẩu',
                           border: OutlineInputBorder(),
                         ),
+                        validator: (value) {
+                          if (value != _passwordController.text) {
+                            return 'Mật khẩu xác nhận không khớp';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 15),
-                      TextField(
+                      TextFormField(
                         controller: _accountNumberController,
                         decoration: InputDecoration(
                           prefixIcon: Icon(
@@ -147,6 +181,18 @@ class _SignUpState extends State<SignUp> {
                           labelText: 'Số tài khoản',
                           border: OutlineInputBorder(),
                         ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Nhập số tài khoản';
+                          }
+                          if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                            return 'Số tài khoản chỉ chứa số';
+                          }
+                          if (value.length < 9 || value.length > 14) {
+                            return 'Số tài khoản phải từ 9 đến 14 số';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 15),
                       DropdownButtonFormField<String>(
@@ -160,16 +206,24 @@ class _SignUpState extends State<SignUp> {
                           border: OutlineInputBorder(),
                         ),
                         items:
-                            _banks.map((bank) {
-                              return DropdownMenuItem(
-                                value: bank,
-                                child: Text(bank),
-                              );
-                            }).toList(),
+                            _banks
+                                .map(
+                                  (bank) => DropdownMenuItem(
+                                    value: bank,
+                                    child: Text(bank),
+                                  ),
+                                )
+                                .toList(),
                         onChanged: (value) {
                           setState(() {
                             _selectedBank = value;
                           });
+                        },
+                        validator: (value) {
+                          if (value == null) {
+                            return 'Vui lòng chọn ngân hàng';
+                          }
+                          return null;
                         },
                       ),
                       const SizedBox(height: 20),
