@@ -4,6 +4,9 @@ import '../models/friend.dart';
 import 'package:intl/intl.dart';
 
 
+void main() {
+  runApp(PaymentPageScreen());
+}
 
 class PaymentPageScreen extends StatelessWidget {
   final Group sampleGroup = Group(
@@ -20,13 +23,13 @@ class PaymentPageScreen extends StatelessWidget {
         name: 'Bình',
         email: 'binh@example.com',
         avatarUrl: '',
-        paymentFactor: 2.5,
+        paymentFactor: 1,
       ),
       Friend(
         name: 'Cường',
         email: 'cuong@example.com',
         avatarUrl: '',
-        paymentFactor: 0.5,
+        paymentFactor: 2,
       ),
     ],
   );
@@ -237,41 +240,67 @@ class _PaymentPageState extends State<PaymentPage> {
   }
 
   Future<double?> _editPaymentFactor(Friend member) {
-    TextEditingController factorController = TextEditingController(
-      text: member.paymentFactor.toString(),
-    );
+    double currentFactor = member.paymentFactor;
     return showDialog<double>(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: Text(
-            "Chỉnh sửa hệ số thanh toán",
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10),
-          ),
-          content: TextField(
-            controller: factorController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: "Hệ số thanh toán"),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                double? newFactor = double.tryParse(factorController.text);
-                if (newFactor != null && newFactor >= 0) {
-                  Navigator.pop(context, newFactor);
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text("Hệ số thanh toán không hợp lệ")),
-                  );
-                }
-              },
-              child: Text("Lưu"),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text("Hủy"),
-            ),
-          ],
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: Text("Chỉnh sửa hệ số thanh toán"),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    member.name,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 10),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.remove_circle_outline, size: 30),
+                        onPressed: () {
+                          if (currentFactor > 0) {
+                            setState(() {
+                              currentFactor -= 1;
+                            });
+                          }
+                        },
+                      ),
+                      SizedBox(width: 20),
+                      Text(
+                        currentFactor.toStringAsFixed(1),
+                        style: TextStyle(fontSize: 24),
+                      ),
+                      SizedBox(width: 20),
+                      IconButton(
+                        icon: Icon(Icons.add_circle_outline, size: 30),
+                        onPressed: () {
+                          setState(() {
+                            currentFactor += 1;
+                          });
+                        },
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text("Hủy"),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context, currentFactor);
+                  },
+                  child: Text("Lưu"),
+                ),
+              ],
+            );
+          },
         );
       },
     );

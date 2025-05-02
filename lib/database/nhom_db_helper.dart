@@ -1,0 +1,50 @@
+import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
+import 'package:sqflite/sqflite.dart';
+import '../database/db_helper.dart';
+
+class NhomDBHelper {
+  static final NhomDBHelper _instance = NhomDBHelper._internal();
+
+  factory NhomDBHelper() {
+    return _instance;
+  }
+
+  NhomDBHelper._internal();
+  Future<Database> get database async => await DatabaseHelper().database;
+  // Thêm group
+  Future<int> insertGroup(Groups group) async {
+    final db = await database;
+    return await db.insert(
+      'groups',
+      group.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  // Truy vấn danh sách group
+  Future<List<Groups>> getGroups() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('groups');
+
+    return List.generate(maps.length, (i) {
+      return Groups(id: maps[i]['id'], name: maps[i]['name']);
+    });
+  }
+
+  // Cập nhật group
+  Future<int> updateGroup(Groups group) async {
+    final db = await database;
+    return await db.update(
+      'groups',
+      group.toMap(),
+      where: "id = ?",
+      whereArgs: [group.id],
+    );
+  }
+
+  // Xoá group
+  Future<int> deleteGroup(int id) async {
+    final db = await database;
+    return await db.delete('groups', where: "id = ?", whereArgs: [id]);
+  }
+}
