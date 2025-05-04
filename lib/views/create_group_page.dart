@@ -298,8 +298,16 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                             selectedUsers.map((friend) {
                               return Chip(
                                 avatar: CircleAvatar(
-                                  backgroundImage: NetworkImage(friend.avatar!),
+                                radius: 30,
+                                backgroundImage: NetworkImage(
+                                  friend.avatar?.isNotEmpty == true
+                                      ? friend.avatar!
+                                      : 'https://i.pravatar.cc/150?img=3',
                                 ),
+                                onBackgroundImageError: (_, __) {
+                                  // fallback nếu ảnh lỗi
+                                },
+                              ),
                                 label: Text(friend.hoTen),
                                 deleteIcon: Icon(Icons.close, size: 18),
                                 onDeleted: () => _removeFriend(friend),
