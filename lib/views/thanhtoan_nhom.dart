@@ -4,9 +4,9 @@ import '../models/friend.dart';
 import 'package:intl/intl.dart';
 
 
-void main() {
-  runApp(PaymentPageScreen());
-}
+// void main() {
+//   runApp(PaymentPageScreen());
+// }
 
 class PaymentPageScreen extends StatelessWidget {
   final Group sampleGroup = Group(
