@@ -1,6 +1,9 @@
 import 'package:app_ql_chi_tieu_nhom/views/dangky.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+import 'package:provider/provider.dart';
+
 
 class Login extends StatelessWidget {
   const Login({super.key});
@@ -23,7 +26,26 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  bool _isPasswordVisible = false;
 
+  void _onLoginPressed() {
+  final userProvider = Provider.of<UserProvider>(context, listen: false);
+  final email = _emailController.text.trim();
+  final password = _passwordController.text;
+
+  final user = userProvider.getUserByEmail(email);
+
+  if (user == null || user.matKhau != password) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Email hoặc mật khẩu không đúng!')),
+    );
+    return;
+  }
+
+  userProvider.setUser(user); // Gán user đã đăng nhập
+  _showLoginSuccessDialog();
+  }
   void _showLoginSuccessDialog() {
     showDialog(
       context: context,
@@ -110,7 +132,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 20),
                   ElevatedButton(
                     onPressed: () {
-                      _showLoginSuccessDialog(); // Gọi hộp thoại thông báo và chuyển trang
+                      _onLoginPressed(); // Gọi hộp thoại thông báo và chuyển trang
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
