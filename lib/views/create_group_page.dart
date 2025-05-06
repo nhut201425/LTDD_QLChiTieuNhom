@@ -5,6 +5,9 @@ import '../models/chitietnhom.dart';
 import '../database/nhom_db_helper.dart';
 import '../database/nguoidung_db_helper.dart';
 import '../database/chitietnhom_db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 
 void main() {
   runApp(CreateGroupPageScreen());
@@ -36,6 +39,26 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   final NhomDBHelper nhom_dbHelper = NhomDBHelper();
   final NguoiDungDBHelper db = NguoiDungDBHelper();
   final ChiTietNhomDBHelper chiTietNhom_dbHelper = ChiTietNhomDBHelper();
+
+   void _onItemTapped(int index) {
+  if (index == 0) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen())
+    );
+    
+  } else if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentScreen()),
+    );
+  }
+  }
 
   @override
   void initState() {
@@ -338,6 +361,17 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.money), label: "Tra cứu nợ"),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
+        ],
+        currentIndex: 0, // valid index
+        selectedItemColor: Colors.grey, // visually disables highlight
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemTapped,
       ),
     );
   }
