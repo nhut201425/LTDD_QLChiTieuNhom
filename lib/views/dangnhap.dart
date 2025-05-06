@@ -24,54 +24,55 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
+  //final _formKey = GlobalKey<FormState>();
   bool _isPasswordVisible = false;
 
   void _onLoginPressed() {
-  final userProvider = Provider.of<UserProvider>(context, listen: false);
-  final email = _emailController.text.trim();
-  final password = _passwordController.text;
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
 
-  final user = userProvider.getUserByEmail(email);
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
 
-  if (user == null || user.matKhau != password) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Email hoặc mật khẩu không đúng!')),
-    );
-    return;
+    final user = userProvider.getUserByEmail(email);
+
+    if (user == null || user.matKhau != password) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Email hoặc mật khẩu không đúng!')),
+      );
+      return;
+    }
+
+    userProvider.setUser(user); // Gán user đã đăng nhập
+    _showLoginSuccessDialog();
   }
 
-  userProvider.setUser(user); // Gán user đã đăng nhập
-  _showLoginSuccessDialog();
-  }
   void _showLoginSuccessDialog() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text('Thông báo'),
-          content: Text('Bạn đã đăng nhập thành công!'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop(); // Đóng hộp thoại
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) => Home()),
-                  (Route<dynamic> route) => false,
-                ); // Chuyển trang home.dart và xoá lịch sử quay lại trang đăng nhập
-              },
-              child: Text('OK'),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Thành công'),
+      content: Text('Bạn đã đăng nhập thành công!'),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+            Navigator.pushReplacementNamed(context, '/home');
+          },
+          child: Text('OK'),
+        ),
+      ],
+    ),
+  );
+}
 
-  @override
+
+ @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
@@ -98,80 +99,101 @@ class _LoginPageState extends State<LoginPage> {
                 ],
               ),
               width: 350,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(height: 10),
-                  const Text(
-                    'ĐĂNG NHẬP',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blue,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: _emailController,
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.email, color: Colors.blue),
-                      labelText: 'Email',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 15),
-                  TextField(
-                    controller: _passwordController,
-                    obscureText: true,
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.lock, color: Colors.blue),
-                      labelText: 'Mật khẩu',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () {
-                      _onLoginPressed(); // Gọi hộp thoại thông báo và chuyển trang
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 50,
-                        vertical: 15,
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox(height: 10),
+                    const Text(
+                      'ĐĂNG NHẬP',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue,
                       ),
                     ),
-                    child: const Text(
-                      'Đăng Nhập',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text(
-                        'Chưa có tài khoản? ',
-                        style: TextStyle(color: Colors.black),
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: _emailController,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.email, color: Colors.blue),
+                        labelText: 'Email',
+                        border: OutlineInputBorder(),
                       ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/dangky');
-                        },
-                        child: const Text(
-                          'Đăng Ký',
-                          style: TextStyle(
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Vui lòng nhập email';
+                        }
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
+                          return 'Email không hợp lệ';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 15),
+                    TextFormField(
+                      controller: _passwordController,
+                      obscureText: !_isPasswordVisible,
+                      decoration: InputDecoration(
+                        prefixIcon: Icon(Icons.lock, color: Colors.blue),
+                        labelText: 'Mật khẩu',
+                        border: OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
                             color: Colors.blue,
-                            fontWeight: FontWeight.bold,
                           ),
+                          onPressed: () {
+                            setState(() {
+                              _isPasswordVisible = !_isPasswordVisible;
+                            });
+                          },
                         ),
                       ),
-                    ],
-                  ),
-                ],
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Vui lòng nhập mật khẩu';
+                        }
+                        if (value.length < 6) {
+                          return 'Mật khẩu phải từ 6 ký tự';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      onPressed: _onLoginPressed,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.blue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 50, vertical: 15),
+                      ),
+                      child: const Text(
+                        'Đăng Nhập',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('Chưa có tài khoản? ', style: TextStyle(color: Colors.black)),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushNamed(context, '/dangky');
+                          },
+                          child: const Text(
+                            'Đăng Ký',
+                            style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
