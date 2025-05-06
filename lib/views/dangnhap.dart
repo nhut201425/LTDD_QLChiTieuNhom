@@ -1,6 +1,9 @@
 import 'package:app_ql_chi_tieu_nhom/views/dangky.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+import 'package:provider/provider.dart';
+
 
 class Login extends StatelessWidget {
   const Login({super.key});
@@ -24,32 +27,52 @@ class _LoginPageState extends State<LoginPage> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
+  //final _formKey = GlobalKey<FormState>();
+  bool _isPasswordVisible = false;
 
-  void _showDialog(String title, String content) {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text(title),
-            content: Text(content),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text('OK'),
-              ),
-            ],
-          ),
-    );
-  }
+  void _onLoginPressed() {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
 
-  void _login() {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    _showDialog('Thành công', 'Bạn đã đăng nhập thành công!');
+
+    final user = userProvider.getUserByEmail(email);
+
+    if (user == null || user.matKhau != password) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Email hoặc mật khẩu không đúng!')),
+      );
+      return;
+    }
+
+    userProvider.setUser(user); // Gán user đã đăng nhập
+    _showLoginSuccessDialog();
   }
 
-  @override
+  void _showLoginSuccessDialog() {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Thành công'),
+      content: Text('Bạn đã đăng nhập thành công!'),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+            Navigator.pushReplacementNamed(context, '/home');
+          },
+          child: Text('OK'),
+        ),
+      ],
+    ),
+  );
+}
+
+
+ @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
@@ -102,9 +125,7 @@ class _LoginPageState extends State<LoginPage> {
                         if (value == null || value.trim().isEmpty) {
                           return 'Vui lòng nhập email';
                         }
-                        if (!RegExp(
-                          r'^[^@]+@[^@]+\.[^@]+',
-                        ).hasMatch(value.trim())) {
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value.trim())) {
                           return 'Email không hợp lệ';
                         }
                         return null;
@@ -113,11 +134,22 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 15),
                     TextFormField(
                       controller: _passwordController,
-                      obscureText: true,
+                      obscureText: !_isPasswordVisible,
                       decoration: InputDecoration(
                         prefixIcon: Icon(Icons.lock, color: Colors.blue),
                         labelText: 'Mật khẩu',
                         border: OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                            color: Colors.blue,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _isPasswordVisible = !_isPasswordVisible;
+                            });
+                          },
+                        ),
                       ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
@@ -131,16 +163,13 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: _login,
+                      onPressed: _onLoginPressed,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(30),
                         ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 50,
-                          vertical: 15,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 50, vertical: 15),
                       ),
                       child: const Text(
                         'Đăng Nhập',
@@ -151,20 +180,14 @@ class _LoginPageState extends State<LoginPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          'Chưa có tài khoản? ',
-                          style: TextStyle(color: Colors.black),
-                        ),
+                        const Text('Chưa có tài khoản? ', style: TextStyle(color: Colors.black)),
                         TextButton(
                           onPressed: () {
                             Navigator.pushNamed(context, '/dangky');
                           },
                           child: const Text(
                             'Đăng Ký',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
                           ),
                         ),
                       ],

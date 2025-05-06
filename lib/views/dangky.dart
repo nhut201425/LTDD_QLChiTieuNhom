@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/dangnhap.dart';
 
 class SignUp extends StatefulWidget {
@@ -12,10 +16,8 @@ class _SignUpState extends State<SignUp> {
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
-  final TextEditingController _accountNumberController =
-      TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _accountNumberController = TextEditingController();
 
   String? _selectedBank;
   final List<String> _banks = [
@@ -28,30 +30,73 @@ class _SignUpState extends State<SignUp> {
     'MB Bank',
     'TPBank',
   ];
+  Future<void> _register() async {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
 
-  void _register() {
-    if (_formKey.currentState!.validate()) {
-      // Đăng ký thành công, chỉ hiển thị thông báo
-      showDialog(
-        context: context,
-        builder:
-            (context) => AlertDialog(
-              title: Text('Đăng ký thành công'),
-              content: Text('Bạn đã đăng ký tài khoản thành công!'),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(builder: (context) => Login()),
-                    );
-                  },
-                  child: Text('OK'),
-                ),
-              ],
-            ),
+    String fullName = _fullNameController.text.trim();
+    String email = _emailController.text.trim();
+    String password = _passwordController.text;
+    String confirmPassword = _confirmPasswordController.text;
+    String accountNumber = _accountNumberController.text.trim();
+    String? bankName = _selectedBank;
+
+    if (fullName.isEmpty || email.isEmpty || password.isEmpty || accountNumber.isEmpty || bankName == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Vui lòng điền đầy đủ thông tin!')),
       );
+      return;
     }
+
+    if (password != confirmPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Mật khẩu và xác nhận mật khẩu không khớp!')),
+      );
+      return;
+    }
+
+    if (userProvider.isEmailTaken(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Email đã được sử dụng.')),
+      );
+      return;
+    }
+
+    // ✅ Tạo user với avatar mặc định
+    NguoiDung newUser = NguoiDung(
+      hoTen: fullName,
+      email: email,
+      matKhau: password,
+      soTaiKhoan: accountNumber,
+      nganHang: bankName,
+      avatar: 'https://i.pravatar.cc/150?u=$email',
+    );
+
+    // ✅ Thêm user vào DB và nhận ID
+    int newUserId = await userProvider.addUser(newUser);
+    newUser.id = newUserId;
+
+    // ✅ Gán user hiện tại và lưu SharedPreferences
+    userProvider.setUser(newUser);
+    await userProvider.saveUsersToPrefs();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Đăng ký thành công'),
+        content: Text('Bạn đã đăng ký tài khoản thành công!'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (context) => Login()),
+              );
+            },
+            child: Text('OK'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -174,10 +219,7 @@ class _SignUpState extends State<SignUp> {
                       TextFormField(
                         controller: _accountNumberController,
                         decoration: InputDecoration(
-                          prefixIcon: Icon(
-                            Icons.account_balance,
-                            color: Colors.blue,
-                          ),
+                          prefixIcon: Icon(Icons.account_balance, color: Colors.blue),
                           labelText: 'Số tài khoản',
                           border: OutlineInputBorder(),
                         ),
@@ -198,22 +240,16 @@ class _SignUpState extends State<SignUp> {
                       DropdownButtonFormField<String>(
                         value: _selectedBank,
                         decoration: InputDecoration(
-                          prefixIcon: Icon(
-                            Icons.account_balance_wallet,
-                            color: Colors.blue,
-                          ),
+                          prefixIcon: Icon(Icons.account_balance_wallet, color: Colors.blue),
                           labelText: 'Chọn ngân hàng',
                           border: OutlineInputBorder(),
                         ),
-                        items:
-                            _banks
-                                .map(
-                                  (bank) => DropdownMenuItem(
-                                    value: bank,
-                                    child: Text(bank),
-                                  ),
-                                )
-                                .toList(),
+                        items: _banks.map((bank) {
+                          return DropdownMenuItem(
+                            value: bank,
+                            child: Text(bank),
+                          );
+                        }).toList(),
                         onChanged: (value) {
                           setState(() {
                             _selectedBank = value;
@@ -234,10 +270,7 @@ class _SignUpState extends State<SignUp> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30),
                           ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 100,
-                            vertical: 15,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 100, vertical: 15),
                         ),
                         child: const Text(
                           'Đăng Ký',
@@ -248,17 +281,12 @@ class _SignUpState extends State<SignUp> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
-                            'Đã có tài khoản? ',
-                            style: TextStyle(color: Colors.black),
-                          ),
+                          const Text('Đã có tài khoản? ', style: TextStyle(color: Colors.black)),
                           TextButton(
                             onPressed: () {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(
-                                  builder: (context) => Login(),
-                                ),
+                                MaterialPageRoute(builder: (context) => Login()),
                               );
                             },
                             child: const Text(

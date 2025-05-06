@@ -3,6 +3,8 @@ import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/create_group_page.dart';
+import 'package:app_ql_chi_tieu_nhom/database/db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -76,6 +78,7 @@ class _HomeState extends State<Home> {
   }
 
   void _onItemTapped(int index) {
+    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
     if (index == 1) {
       setState(() {
         _selectedIndex = index;
@@ -88,7 +91,7 @@ class _HomeState extends State<Home> {
     } else if (index == 2) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const PaymentScreen()),
+        MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
       );
     }
   }
