@@ -149,18 +149,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ),
 
-      // Nút tạo nhóm
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => CreateGroupPageScreen()),
-          );
-        },
-        backgroundColor: Colors.blue,
-        child: const Icon(Icons.add),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      
 
       // Thanh điều hướng dưới
       bottomNavigationBar: BottomNavigationBar(

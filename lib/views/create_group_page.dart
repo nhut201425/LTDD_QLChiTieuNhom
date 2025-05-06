@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/nguoidung.dart';
 import '../models/nhom.dart';
 import '../models/chitietnhom.dart';
@@ -8,6 +9,7 @@ import '../database/chitietnhom_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
 void main() {
   runApp(CreateGroupPageScreen());
@@ -41,6 +43,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   final ChiTietNhomDBHelper chiTietNhom_dbHelper = ChiTietNhomDBHelper();
 
    void _onItemTapped(int index) {
+    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
   if (index == 0) {
     Navigator.push(
       context,
@@ -55,7 +58,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   } else if (index == 2) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const PaymentScreen()),
+      MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
     );
   }
   }
