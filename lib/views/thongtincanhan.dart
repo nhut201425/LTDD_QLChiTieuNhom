@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/edit_profile_screen.dart';
-import 'package:app_ql_chi_tieu_nhom/views/create_group_page.dart'; 
+
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);

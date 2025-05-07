@@ -3,8 +3,8 @@ import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/create_group_page.dart';
-import 'package:app_ql_chi_tieu_nhom/database/db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thongtinnhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -17,50 +17,54 @@ class Home extends StatefulWidget {
 
 class ListItem extends StatelessWidget {
   final String groupName;
+  final VoidCallback onTap;   // thêm callback onTap
 
-  const ListItem({super.key, required this.groupName});
+  const ListItem({super.key, required this.groupName, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              spreadRadius: 2,
-              blurRadius: 5,
-              offset: Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(10),
-                bottomLeft: Radius.circular(10),
+    return GestureDetector(   // bọc GestureDetector
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.3),
+                spreadRadius: 2,
+                blurRadius: 5,
+                offset: const Offset(0, 3),
               ),
-              child: Image.asset(
-                'image/placeholder.jpg',
-                width: 100,
-                height: 100,
-                fit: BoxFit.cover,
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(10.0),
-                child: Text(
-                  groupName,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            ],
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(10),
+                  bottomLeft: Radius.circular(10),
+                ),
+                child: Image.asset(
+                  'image/placeholder.jpg',
+                  width: 100,
+                  height: 100,
+                  fit: BoxFit.cover,
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(10.0),
+                  child: Text(
+                    groupName,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -140,10 +144,21 @@ class _HomeState extends State<Home> {
           ? const Center(child: Text("Không có nhóm nào"))
           : ListView.builder(
               itemCount: groups.length,
-              itemBuilder: (context, index) {
-                return ListItem(groupName: groups[index].name);
-              },
-            ),
+        itemBuilder: (context, index) {
+          final group = groups[index];
+          return ListItem(
+            groupName: group.name,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => GroupInfoPage(group: group),
+                ),
+              );
+            },
+          );
+        },
+      ),
 
       bottomNavigationBar: BottomNavigationBar(
         items: const [

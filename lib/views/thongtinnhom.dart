@@ -1,3 +1,4 @@
+import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,9 @@ class Member {
 }
 
 class GroupInfoPage extends StatefulWidget {
-  const GroupInfoPage({super.key});
+  final Groups group;  // nhận group
+
+  const GroupInfoPage({super.key, required this.group});
 
   @override
   State<GroupInfoPage> createState() => _GroupInfoPageState();
@@ -129,7 +132,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
-  @override
+   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -151,15 +154,15 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
             color: Colors.teal.shade50,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: const [
-                CircleAvatar(
+              children: [
+                const CircleAvatar(
                   radius: 40,
                   backgroundImage: AssetImage('image/background.png'),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
-                  'Nhóm Bạn Thân',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  widget.group.name,   // hiện tên nhóm động
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   textAlign: TextAlign.center,
                 ),
               ],

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
-import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
-import 'package:app_ql_chi_tieu_nhom/views/create_group_page.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({Key? key}) : super(key: key);
@@ -76,22 +74,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   void _onItemTapped(int index) {
     final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
-    if (index == 0) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const PaymentHistoryScreen()),
-      );
-    } else if (index == 1) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const Home()),
-      );
-    } else if (index == 2) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
-      );
-    }
+  if (index == 0) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen())
+    );
+    
+  } else if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
+    );
+  }
   }
 
   @override
@@ -151,35 +150,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => CreateGroupPageScreen()),
-          );
-        },
-        backgroundColor: Colors.blue,
-        child: const Icon(Icons.add),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: 2,
-        onTap: _onItemTapped,
-        selectedItemColor: Colors.blue,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.money),
-            label: 'Tra cứu nợ',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Trang chủ',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Thanh toán',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.money), label: "Tra cứu nợ"),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
         ],
+        currentIndex: 0, // valid index
+        selectedItemColor: Colors.grey, // visually disables highlight
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemTapped,
       ),
     );
   }

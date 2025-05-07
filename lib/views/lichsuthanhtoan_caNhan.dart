@@ -2,7 +2,6 @@ import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
-import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:app_ql_chi_tieu_nhom/models/giaodich.dart';
 

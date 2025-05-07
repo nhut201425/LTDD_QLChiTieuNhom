@@ -61,9 +61,12 @@ class _LoginPageState extends State<LoginPage> {
       actions: [
         TextButton(
           onPressed: () {
-            Navigator.of(context).pop();
-            Navigator.pushReplacementNamed(context, '/home');
+            Navigator.of(context).pop();  // đóng dialog
+            Future.delayed(Duration(milliseconds: 100), () {
+              Navigator.of(this.context).pushReplacementNamed('/home');
+            });
           },
+
           child: Text('OK'),
         ),
       ],
