@@ -19,7 +19,7 @@ class ChiTietChiTieuDBHelper {
     );
   }
 
-  Future<List<ChiTietChiTieu>> getChiTietByChiTieu(int idChiTieu) async {
+  Future<List<ChiTietChiTieu>> getChiTietByChiTieuId(int idChiTieu) async {
     final db = await database;
     final maps = await db.query(
       'ChiTietChiTieu',
