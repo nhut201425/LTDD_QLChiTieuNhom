@@ -4,7 +4,8 @@ import '../database/chitieu_db_helper.dart';
 import '../database/chitietchitieu_db_helper.dart';
 import '../database/nguoidung_db_helper.dart';
 
-
+class PaymentHistoryPageScreen extends StatefulWidget {
+  const PaymentHistoryPageScreen({Key? key}) : super(key: key);
   @override
   _PaymentHistoryPageState createState() => _PaymentHistoryPageState();
 }
