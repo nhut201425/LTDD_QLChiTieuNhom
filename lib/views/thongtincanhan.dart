@@ -1,118 +1,174 @@
-import 'package:app_ql_chi_tieu_nhom/views/home.dart';
-import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
-import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/views/edit_profile_screen.dart';
+
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({Key? key}) : super(key: key);
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // không đánh dấu icon nào
+  int _selectedIndex = 1;
 
   void _onItemTapped(int index) {
-  if (index == 0) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen())
-    );
-    
-  } else if (index == 1) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const Home()),
-    );
-  } else if (index == 2) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const PaymentScreen()),
-    );
+    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
+    if (index == 1) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const Home()),
+      );
+    } else if (index == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
+      );
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
+      );
+    }
   }
-}
-
 
 
   @override
   Widget build(BuildContext context) {
+    final user = Provider.of<UserProvider>(context).currentUser;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Thông tin cá nhân"),
-        backgroundColor: Colors.blueAccent,
+        title: const Text('Thông tin cá nhân'),
+        backgroundColor: const Color.fromARGB(255, 112, 164, 206),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
+      body: SingleChildScrollView(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Center(
-              child: CircleAvatar(
-                radius: 50,
-                backgroundImage: AssetImage('assets/images/avatar.png'),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              "Nguyễn Văn A",
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-            const Text(
-              "nguyenvana@example.com",
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-            const SizedBox(height: 30),
-            _buildInfoTile(Icons.phone, "Số điện thoại", "0123 456 789"),
-            _buildInfoTile(Icons.home, "Địa chỉ", "140 Lê Trọng Tấn, TP.HCM"),
-            _buildInfoTile(Icons.lock, "Đổi mật khẩu", "••••••••"),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
+            // Thông tin cá nhân
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Card(
+                elevation: 4,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Thông tin cá nhân',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 16),
+                      ListTile(
+                        leading: const Icon(Icons.person),
+                        title: const Text('Họ tên'),
+                        subtitle: Text(user?.hoTen ?? 'Chưa có thông tin'),
+                      ),
+                      const Divider(),
+                      ListTile(
+                        leading: const Icon(Icons.email),
+                        title: const Text('Email'),
+                        subtitle: Text(user?.email ?? 'Chưa có email'),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Text("Chỉnh sửa thông tin", style: TextStyle(fontSize: 16)),
+            ),
+
+            // Thông tin thanh toán
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Card(
+                elevation: 4,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Thông tin thanh toán',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 16),
+                      ListTile(
+                        leading: const Icon(Icons.account_balance),
+                        title: const Text('Ngân hàng'),
+                        subtitle: Text(user?.nganHang ?? 'Chưa có ngân hàng'),
+                      ),
+                      const Divider(),
+                      ListTile(
+                        leading: const Icon(Icons.credit_card),
+                        title: const Text('Số tài khoản'),
+                        subtitle: Text(user?.soTaiKhoan ?? 'Chưa có số tài khoản'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
+
+            const SizedBox(height: 20),
+
+            // Nút sửa thông tin
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const EditProfileScreen()),
+                );
+              },
+              icon: const Icon(Icons.edit),
+              label: const Text('Sửa thông tin'),
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                backgroundColor: Colors.blue,
+              ),
+            ),
+
+            const SizedBox(height: 30),
           ],
         ),
       ),
+
+      
+
+      // Thanh điều hướng dưới
       bottomNavigationBar: BottomNavigationBar(
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.money), label: "Tra cứu nợ"),
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
-        ],
-        currentIndex: 0, // valid index
-        selectedItemColor: Colors.grey, // visually disables highlight
-        unselectedItemColor: Colors.grey,
-        onTap: _onItemTapped,
-      ),
-
-    );
-  }
-
-  Widget _buildInfoTile(IconData icon, String title, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          Icon(icon, color: Colors.blue, size: 28),
-          const SizedBox(width: 15),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              Text(value, style: const TextStyle(fontSize: 14, color: Colors.grey)),
-            ],
+          BottomNavigationBarItem(
+            icon: Icon(Icons.money),
+            label: 'Tra cứu nợ',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Trang chủ',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Thanh toán',
           ),
         ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.blue,
+        onTap: _onItemTapped,
       ),
     );
   }

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/nguoidung.dart';
 import '../models/nhom.dart';
 import '../models/chitietnhom.dart';
 import '../database/nhom_db_helper.dart';
 import '../database/nguoidung_db_helper.dart';
 import '../database/chitietnhom_db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
 void main() {
   runApp(CreateGroupPageScreen());
@@ -36,6 +41,27 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   final NhomDBHelper nhom_dbHelper = NhomDBHelper();
   final NguoiDungDBHelper db = NguoiDungDBHelper();
   final ChiTietNhomDBHelper chiTietNhom_dbHelper = ChiTietNhomDBHelper();
+
+   void _onItemTapped(int index) {
+    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
+  if (index == 0) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen())
+    );
+    
+  } else if (index == 1) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const Home()),
+    );
+  } else if (index == 2) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
+    );
+  }
+  }
 
   @override
   void initState() {
@@ -298,8 +324,16 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                             selectedUsers.map((friend) {
                               return Chip(
                                 avatar: CircleAvatar(
-                                  backgroundImage: NetworkImage(friend.avatar!),
+                                radius: 30,
+                                backgroundImage: NetworkImage(
+                                  friend.avatar?.isNotEmpty == true
+                                      ? friend.avatar!
+                                      : 'https://i.pravatar.cc/150?img=3',
                                 ),
+                                onBackgroundImageError: (_, __) {
+                                  // fallback nếu ảnh lỗi
+                                },
+                              ),
                                 label: Text(friend.hoTen),
                                 deleteIcon: Icon(Icons.close, size: 18),
                                 onDeleted: () => _removeFriend(friend),
@@ -330,6 +364,17 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
             ),
           ),
         ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.money), label: "Tra cứu nợ"),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
+        ],
+        currentIndex: 0, // valid index
+        selectedItemColor: Colors.grey, // visually disables highlight
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemTapped,
       ),
     );
   }

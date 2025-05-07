@@ -1,6 +1,9 @@
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+import 'package:provider/provider.dart';
+import 'package:app_ql_chi_tieu_nhom/models/giaodich.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
   const PaymentHistoryScreen({super.key});
@@ -10,9 +13,16 @@ class PaymentHistoryScreen extends StatefulWidget {
 }
 
 class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
+
   int _selectedIndex = 0;
+  List<GiaoDich> giaoDichList = [
+  GiaoDich(id: 1, moTa: 'Thanh toán tiền ăn', soTien: 150000, ngay: DateTime(2024, 3, 30), trangThai: 'Thành công'),
+  GiaoDich(id: 2, moTa: 'Chi phí nhóm đi chơi', soTien: 300000, ngay: DateTime(2024, 4, 2), trangThai: 'Thành công'),
+];
+
 
   void _onItemTapped(int index) {
+    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
   if (index == 0) {
     setState(() {
       _selectedIndex = index;
@@ -25,7 +35,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
   } else if (index == 2) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const PaymentScreen()),
+      MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
     );
   }
 }

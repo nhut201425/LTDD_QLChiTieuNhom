@@ -12,9 +12,9 @@ import '../database/chitietnhom_db_helper.dart';
 import '../database/chitieu_db_helper.dart';
 import '../database/chitietchitieu_db_helper.dart';
 
-void main() {
-  runApp(PaymentPageScreen());
-}
+// void main() {
+//   runApp(PaymentPageScreen());
+// }
 
 class MemberPayment {
   final NguoiDung user;

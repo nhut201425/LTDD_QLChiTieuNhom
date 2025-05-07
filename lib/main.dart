@@ -2,15 +2,22 @@ import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/dangnhap.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized(); // Cần cho async trước runApp()
+
+  final userProvider = UserProvider();
+  await userProvider.loadUsersFromPrefs();
+
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider<UserProvider>.value(value: userProvider),
         ChangeNotifierProvider(create: (_) => GroupProvider()),
       ],
       child: const RunApp(),
-      ),
+    ),
   );
 }
 
