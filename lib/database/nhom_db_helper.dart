@@ -47,4 +47,19 @@ class NhomDBHelper {
     final db = await database;
     return await db.delete('groups', where: "id = ?", whereArgs: [id]);
   }
+
+Future<Groups?> getGroupsByID(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'Nhom',                    // Tên bảng
+      where: 'id = ?',          // Điều kiện lọc
+      whereArgs: [id],          // Giá trị truyền vào
+    );
+
+    if (maps.isNotEmpty) {
+      return Groups.fromMap(maps.first);
+    } else {
+      return null; // Không tìm thấy nhóm
+    }
+  }
 }

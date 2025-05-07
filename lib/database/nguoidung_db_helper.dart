@@ -72,4 +72,30 @@ class NguoiDungDBHelper {
     final db = await database;
     return await db.delete('NguoiDung');
   }
+
+  Future<List<NguoiDung>> getMembersByGroup(int nhomId) async {
+    final db = await database;
+
+    final List<Map<String, dynamic>> maps = await db.rawQuery(
+      '''
+    SELECT NguoiDung.*
+    FROM NguoiDung
+    INNER JOIN ChiTietNhom
+    ON NguoiDung.id = ChiTietNhom.U_ID
+    WHERE ChiTietNhom.N_ID = ?
+
+  ''',
+      [nhomId],
+    );
+    return maps.map((map) => NguoiDung.fromMap(map)).toList();
+  }
+
+  Future<String> getTenNguoiDungById(int id) async {
+  final db = await database;
+  final result = await db.query('NguoiDung', where: 'id = ?', whereArgs: [id]);
+  if (result.isNotEmpty) {
+    return result.first['HoTen'] as String;
+  }
+  return 'Không rõ';
+}
 }
