@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/dangnhap.dart';
@@ -15,8 +16,10 @@ class _SignUpState extends State<SignUp> {
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
-  final TextEditingController _accountNumberController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
+  final TextEditingController _accountNumberController =
+      TextEditingController();
 
   String? _selectedBank;
   final List<String> _banks = [
@@ -39,9 +42,38 @@ class _SignUpState extends State<SignUp> {
     String accountNumber = _accountNumberController.text.trim();
     String? bankName = _selectedBank;
 
-    if (fullName.isEmpty || email.isEmpty || password.isEmpty || accountNumber.isEmpty || bankName == null) {
+    // Họ tên
+    if (fullName.isEmpty || fullName.length < 3) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Vui lòng điền đầy đủ thông tin!')),
+        SnackBar(content: Text('Họ và tên phải có ít nhất 3 ký tự!')),
+      );
+      return;
+    }
+
+    // Email
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Vui lòng nhập email!')));
+      return;
+    }
+    if (!email.contains('@') || !email.endsWith('.com')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Email phải chứa @ và kết thúc bằng .com!')),
+      );
+      return;
+    }
+    if (userProvider.getUserByEmail(email) != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Email đã được sử dụng.')));
+      return;
+    }
+
+    // Mật khẩu
+    if (password.isEmpty || password.length < 6) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Mật khẩu phải từ 6 ký tự trở lên!')),
       );
       return;
     }
@@ -53,14 +85,35 @@ class _SignUpState extends State<SignUp> {
       return;
     }
 
-    if (userProvider.isEmailTaken(email)) {
+    // Số tài khoản
+    if (accountNumber.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Vui lòng nhập số tài khoản!')));
+      return;
+    }
+    if (!RegExp(r'^[0-9]+$').hasMatch(accountNumber)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Số tài khoản chỉ chứa số!')));
+      return;
+    }
+    if (accountNumber.length < 9 || accountNumber.length > 14) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Email đã được sử dụng.')),
+        SnackBar(content: Text('Số tài khoản phải từ 9 đến 14 số!')),
       );
       return;
     }
 
-    // ✅ Tạo user với avatar mặc định
+    // Ngân hàng
+    if (bankName == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Vui lòng chọn ngân hàng!')));
+      return;
+    }
+
+    //  Tạo user với avatar mặc định
     NguoiDung newUser = NguoiDung(
       hoTen: fullName,
       email: email,
@@ -70,31 +123,32 @@ class _SignUpState extends State<SignUp> {
       avatar: 'https://i.pravatar.cc/150?u=$email',
     );
 
-    // ✅ Thêm user vào DB và nhận ID
+    //  Thêm user vào DB và nhận ID
     int newUserId = await userProvider.addUser(newUser);
     newUser.id = newUserId;
 
-    // ✅ Gán user hiện tại và lưu SharedPreferences
+    //  Gán user hiện tại và lưu SharedPreferences
     userProvider.setUser(newUser);
     await userProvider.saveUsersToPrefs();
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Đăng ký thành công'),
-        content: Text('Bạn đã đăng ký tài khoản thành công!'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => Login()),
-              );
-            },
-            child: Text('OK'),
+      builder:
+          (context) => AlertDialog(
+            title: Text('Đăng ký thành công'),
+            content: Text('Bạn đã đăng ký tài khoản thành công!'),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(builder: (context) => Login()),
+                  );
+                },
+                child: Text('OK'),
+              ),
+            ],
           ),
-        ],
-      ),
     );
   }
 
@@ -163,17 +217,17 @@ class _SignUpState extends State<SignUp> {
                       TextFormField(
                         controller: _emailController,
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.email, color: Colors.blue),
                           labelText: 'Email',
+                          prefixIcon: Icon(Icons.email, color: Colors.blue),
                           border: OutlineInputBorder(),
                         ),
                         validator: (value) {
-                          if (value == null || value.isEmpty)
-                            return 'Nhập email';
-                          final emailRegex = RegExp(
-                            r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                          );
-                          if (!emailRegex.hasMatch(value)) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Vui lòng nhập email';
+                          }
+                          if (!RegExp(
+                            r'^[^@]+@[^@]+\.[^@]+',
+                          ).hasMatch(value.trim())) {
                             return 'Email không hợp lệ';
                           }
                           return null;
@@ -218,7 +272,10 @@ class _SignUpState extends State<SignUp> {
                       TextFormField(
                         controller: _accountNumberController,
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.account_balance, color: Colors.blue),
+                          prefixIcon: Icon(
+                            Icons.account_balance,
+                            color: Colors.blue,
+                          ),
                           labelText: 'Số tài khoản',
                           border: OutlineInputBorder(),
                         ),
@@ -239,16 +296,20 @@ class _SignUpState extends State<SignUp> {
                       DropdownButtonFormField<String>(
                         value: _selectedBank,
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.account_balance_wallet, color: Colors.blue),
+                          prefixIcon: Icon(
+                            Icons.account_balance_wallet,
+                            color: Colors.blue,
+                          ),
                           labelText: 'Chọn ngân hàng',
                           border: OutlineInputBorder(),
                         ),
-                        items: _banks.map((bank) {
-                          return DropdownMenuItem(
-                            value: bank,
-                            child: Text(bank),
-                          );
-                        }).toList(),
+                        items:
+                            _banks.map((bank) {
+                              return DropdownMenuItem(
+                                value: bank,
+                                child: Text(bank),
+                              );
+                            }).toList(),
                         onChanged: (value) {
                           setState(() {
                             _selectedBank = value;
@@ -263,13 +324,20 @@ class _SignUpState extends State<SignUp> {
                       ),
                       const SizedBox(height: 20),
                       ElevatedButton(
-                        onPressed: _register,
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            _register();
+                          }
+                        },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.blue,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(30),
                           ),
-                          padding: EdgeInsets.symmetric(horizontal: 100, vertical: 15),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 100,
+                            vertical: 15,
+                          ),
                         ),
                         child: const Text(
                           'Đăng Ký',
@@ -280,12 +348,17 @@ class _SignUpState extends State<SignUp> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text('Đã có tài khoản? ', style: TextStyle(color: Colors.black)),
+                          const Text(
+                            'Đã có tài khoản? ',
+                            style: TextStyle(color: Colors.black),
+                          ),
                           TextButton(
                             onPressed: () {
                               Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(builder: (context) => Login()),
+                                MaterialPageRoute(
+                                  builder: (context) => Login(),
+                                ),
                               );
                             },
                             child: const Text(
