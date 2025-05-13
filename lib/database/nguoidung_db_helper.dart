@@ -91,11 +91,30 @@ class NguoiDungDBHelper {
   }
 
   Future<String> getTenNguoiDungById(int id) async {
-  final db = await database;
-  final result = await db.query('NguoiDung', where: 'id = ?', whereArgs: [id]);
-  if (result.isNotEmpty) {
-    return result.first['HoTen'] as String;
+    final db = await database;
+    final result = await db.query(
+      'NguoiDung',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (result.isNotEmpty) {
+      return result.first['HoTen'] as String;
+    }
+    return 'Không rõ';
   }
-  return 'Không rõ';
+
+Future<int?> layIdNguoiDungTheoTen(String username) async {
+  final db = await database;
+
+  // Truy vấn lấy id của người dùng có HoTen khớp với username
+  var result = await db.rawQuery(
+    '''
+    SELECT id FROM NguoiDung WHERE HoTen = ? LIMIT 1
+    ''',
+    [username],
+  );
+
+  // Nếu có kết quả thì trả về id, còn không thì trả null
+  return result.isNotEmpty ? result.first['id'] as int : null;
 }
 }

@@ -116,15 +116,21 @@ class DatabaseHelper {
   }
 
   Future<double> getSoTienNoCaNhan(int userId) async {
-  final db = await database;
-  final result = await db.rawQuery('''
+    final db = await database;
+    final result = await db.rawQuery(
+      '''
     SELECT SUM(SoTienPhaiTra) as tongNo
     FROM ChiTietChiTieu
     WHERE U_ID = ? AND TrangThai = 'chưa thanh toán'
-  ''', [userId]);
+  ''',
+      [userId],
+    );
 
-  return result.first['tongNo'] != null ? result.first['tongNo'] as double : 0.0;
+    return result.first['tongNo'] != null
+        ? result.first['tongNo'] as double
+        : 0.0;
   }
+
   Future<void> thanhToanChoNguoiDung(int userId) async {
     final db = await database;
     await db.update(
@@ -134,7 +140,4 @@ class DatabaseHelper {
       whereArgs: [userId, 'Chưa thanh toán'],
     );
   }
-
-  
-
 }
