@@ -1,8 +1,13 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
+import 'package:app_ql_chi_tieu_nhom/models/chitietnhom.dart';
+import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
+import 'package:app_ql_chi_tieu_nhom/database/chitietnhom_db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/database/nguoidung_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
-import 'package:flutter/material.dart';
-
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
 class Member {
   final String name;
@@ -13,7 +18,7 @@ class Member {
 }
 
 class GroupInfoPage extends StatefulWidget {
-  final Groups group;  // nhận group
+  final Groups group;
 
   const GroupInfoPage({super.key, required this.group});
 
@@ -22,12 +27,53 @@ class GroupInfoPage extends StatefulWidget {
 }
 
 class _GroupInfoPageState extends State<GroupInfoPage> {
-  List<Member> members = [
-    Member(name: 'An', role: 'Quản trị', spending: 1500000),
-    Member(name: 'Bình', role: 'Thành viên', spending: 1200000),
-    Member(name: 'Cường', role: 'Thành viên', spending: 800000),
-    Member(name: 'Eva', role: 'Thành viên', spending: 1700000),
+  List<Member> members = [];
+  final ChiTietNhomDBHelper chiTietNhomDB = ChiTietNhomDBHelper();
+  final NguoiDungDBHelper nguoiDungDB = NguoiDungDBHelper();
+  bool isAdmin = false;
+
+  final List<Map<String, dynamic>> paymentHistory = [
+    {'title': 'Thanh toán tiền ăn', 'time': '14/05/2025 13:41', 'status': true},
+    {'title': 'Chia tiền du lịch', 'time': '14/05/2025 13:41', 'status': false},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    loadMembersAndRole();
+  }
+
+  Future<void> loadMembersAndRole() async {
+    final currentUser =
+        Provider.of<UserProvider>(context, listen: false).currentUser;
+    if (currentUser == null || widget.group.id == null) return;
+
+    final chiTietList = await chiTietNhomDB.getThanhVienByNhom(
+      widget.group.id!,
+    );
+    List<Member> fetchedMembers = [];
+
+    for (var ct in chiTietList) {
+      final user = await nguoiDungDB.getNguoiDungById(ct.uID);
+      if (user != null) {
+        if (user.id == currentUser.id && ct.vaiTro == "admin") {
+          isAdmin = true;
+        }
+
+        fetchedMembers.add(
+          Member(
+            name: user.hoTen,
+            role: ct.vaiTro == "admin" ? "Quản trị" : "Thành viên",
+            spending: 0,
+          ),
+        );
+      }
+    }
+
+    setState(() {
+      members = fetchedMembers;
+    });
+  }
 
   void _showOptions(Member member) {
     showModalBottomSheet(
@@ -46,26 +92,22 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                   );
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.history),
-                title: const Text('Lịch sử thanh toán'),
-                onTap: () {
-                  Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => PaymentHistoryPageScreen(),
-                    ),
-                  );
-                },
-              ),
             ],
           ),
     );
   }
 
-  void _showAddMemberDialog() {
-    final nameController = TextEditingController();
+  void _showAddMemberDialog() async {
+    final allUsers = await nguoiDungDB.getNguoiDungs();
+    final chiTietList = await chiTietNhomDB.getThanhVienByNhom(
+      widget.group.id!,
+    );
+    final currentUserIds = chiTietList.map((ct) => ct.uID).toSet();
+
+    final availableUsers =
+        allUsers.where((user) => !currentUserIds.contains(user.id)).toList();
+
+    NguoiDung? selectedUser;
     String selectedRole = 'Thành viên';
 
     showDialog(
@@ -73,37 +115,54 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       builder:
           (context) => AlertDialog(
             title: const Text('Thêm thành viên'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Tên thành viên',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                DropdownButtonFormField<String>(
-                  value: selectedRole,
-                  items:
-                      ['Thành viên', 'Quản trị']
-                          .map(
-                            (role) => DropdownMenuItem(
+            content: StatefulBuilder(
+              builder: (context, setState) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    DropdownButtonFormField<NguoiDung>(
+                      items:
+                          availableUsers.map((user) {
+                            return DropdownMenuItem<NguoiDung>(
+                              value: user,
+                              child: Text(user.hoTen),
+                            );
+                          }).toList(),
+                      onChanged: (user) {
+                        setState(() {
+                          selectedUser = user;
+                        });
+                      },
+                      decoration: const InputDecoration(
+                        labelText: 'Chọn người dùng',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: selectedRole,
+                      items:
+                          ['Thành viên', 'Quản trị'].map((role) {
+                            return DropdownMenuItem(
                               value: role,
                               child: Text(role),
-                            ),
-                          )
-                          .toList(),
-                  onChanged: (value) {
-                    if (value != null) selectedRole = value;
-                  },
-                  decoration: const InputDecoration(
-                    labelText: 'Vai trò',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-              ],
+                            );
+                          }).toList(),
+                      onChanged: (value) {
+                        if (value != null) {
+                          setState(() {
+                            selectedRole = value;
+                          });
+                        }
+                      },
+                      decoration: const InputDecoration(
+                        labelText: 'Vai trò',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
             actions: [
               TextButton(
@@ -111,19 +170,25 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                 child: const Text('Hủy'),
               ),
               TextButton(
-                onPressed: () {
-                  if (nameController.text.trim().isNotEmpty) {
-                    setState(() {
-                      members.add(
-                        Member(
-                          name: nameController.text.trim(),
-                          role: selectedRole,
-                          spending: 0,
-                        ),
-                      );
-                    });
+                onPressed: () async {
+                  if (selectedUser != null) {
+                    final newMember = ChiTietNhom(
+                      uID: selectedUser!.id!,
+                      nID: widget.group.id!,
+                      vaiTro: selectedRole == 'Quản trị' ? 'admin' : 'member',
+                      ngayThamGia: DateTime.now(),
+                    );
+
+                    await chiTietNhomDB.insertThanhVien(newMember);
+                    await loadMembersAndRole();
+
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Thêm thành viên thành công'),
+                      ),
+                    );
                   }
-                  Navigator.pop(context);
                 },
                 child: const Text('Thêm'),
               ),
@@ -132,76 +197,192 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
-   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Thông tin nhóm'),
         backgroundColor: Colors.teal,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.person_add),
-            tooltip: 'Thêm thành viên',
-            onPressed: _showAddMemberDialog,
-          ),
+          if (isAdmin)
+            IconButton(
+              icon: const Icon(Icons.person_add),
+              tooltip: 'Thêm thành viên',
+              onPressed: _showAddMemberDialog,
+            ),
         ],
       ),
-      body: Column(
-        children: [
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(20),
-            color: Colors.teal.shade50,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Stack(
+              alignment: Alignment.bottomCenter,
               children: [
-                const CircleAvatar(
-                  radius: 40,
-                  backgroundImage: AssetImage('image/background.png'),
+                Image.asset(
+                  'image/background.png',
+                  width: double.infinity,
+                  height: 175,
+                  fit: BoxFit.cover,
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  widget.group.name,   // hiện tên nhóm động
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.center,
+                const Positioned(
+                  bottom: 0,
+                  child: CircleAvatar(
+                    radius: 45,
+                    backgroundColor: Colors.white,
+                    child: CircleAvatar(
+                      radius: 40,
+                      backgroundImage: AssetImage('image/background.png'),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 20),
-          Expanded(
-            child: ListView.builder(
-              itemCount: members.length,
-              itemBuilder: (context, index) {
-                final member = members[index];
-                final isAdmin = member.role == 'Quản trị';
-
-                return Card(
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 6,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor:
-                          isAdmin ? Colors.teal : Colors.grey.shade400,
-                      child: Text(
-                        member.name[0],
-                        style: const TextStyle(color: Colors.white),
+            const SizedBox(height: 30),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Text(
+                      'Nhóm ${widget.group.name}',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    title: Text(member.name),
-                    subtitle: Text(member.role),
-                    onTap: () => _showOptions(member),
                   ),
-                );
-              },
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Thành viên',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 10),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: members.length,
+                    itemBuilder: (context, index) {
+                      final member = members[index];
+                      final isAdminMember = member.role == 'Quản trị';
+                      return Card(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor:
+                                isAdminMember
+                                    ? Colors.teal
+                                    : Colors.grey.shade400,
+                            child: Text(
+                              member.name[0],
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ),
+                          title: Text(member.name),
+                          subtitle: Text(member.role),
+                          onTap: () => _showOptions(member),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Lịch sử thanh toán',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 10),
+                  ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: paymentHistory.length,
+                    itemBuilder: (context, index) {
+                      final payment = paymentHistory[index];
+                      return Card(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: ListTile(
+                          leading: Icon(
+                            payment['status']
+                                ? Icons.check_circle
+                                : Icons.schedule,
+                            color:
+                                payment['status']
+                                    ? Colors.green
+                                    : Colors.orange,
+                          ),
+                          title: Text(payment['title']),
+                          subtitle: Text('Thời gian: ${payment['time']}'),
+                          trailing: Text(
+                            payment['status']
+                                ? 'Đã thanh toán'
+                                : 'Chưa thanh toán',
+                            style: TextStyle(
+                              color:
+                                  payment['status']
+                                      ? Colors.green
+                                      : Colors.orange,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
-          ),
-        ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple.shade50,
+                      foregroundColor: Colors.deepPurple,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PaymentHistoryPageScreen(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.history),
+                    label: const Text('Lịch sử nhóm'),
+                  ),
+                  ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.teal,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                    ),
+                    onPressed: () {
+                      // TODO: navigate to add new payment screen
+                    },
+                    icon: const Icon(Icons.add),
+                    label: const Text('Tạo thanh toán mới'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
