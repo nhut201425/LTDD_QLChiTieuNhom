@@ -1,20 +1,62 @@
+// Import các gói cần thiết
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+// Import các model
 import '../models/nguoidung.dart';
 import '../models/nhom.dart';
 import '../models/chitietnhom.dart';
+
+// Import các DB helper để thao tác cơ sở dữ liệu
 import '../database/nhom_db_helper.dart';
 import '../database/nguoidung_db_helper.dart';
 import '../database/chitietnhom_db_helper.dart';
+
+// Import các màn hình giao diện
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
-void main() {
-  runApp(CreateGroupPageScreen());
+// Hàm main khởi tạo ứng dụng
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Tạo người dùng test nếu chưa tồn tại trong cơ sở dữ liệu
+  NguoiDung tester = NguoiDung(
+    hoTen: "User Test",
+    email: "test@example.com",
+    matKhau: "123456",
+    soTaiKhoan: "123456789",
+    nganHang: "MB Bank",
+    avatar: "",
+  );
+
+  // Kiểm tra xem người dùng test đã tồn tại chưa
+  int? kt = await NguoiDungDBHelper().layIdNguoiDungTheoTen(tester.hoTen);
+
+  if (kt == null) {
+    // Nếu chưa có thì thêm vào DB
+    kt = await NguoiDungDBHelper().insertNguoiDung(tester);
+  }
+
+  // Khởi tạo provider người dùng
+  UserProvider userProvider = UserProvider();
+
+  // Lấy thông tin người dùng từ ID
+  NguoiDung? currentUser = await NguoiDungDBHelper().getNguoiDungById(kt);
+  userProvider.setUser(currentUser!);
+
+  // Chạy app với provider
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => userProvider,
+      child: CreateGroupPageScreen(),
+    ),
+  );
 }
 
+// Widget màn hình gốc, bao bọc MaterialApp
 class CreateGroupPageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -26,72 +68,79 @@ class CreateGroupPageScreen extends StatelessWidget {
   }
 }
 
+// Widget chính của trang tạo nhóm
 class CreateGroupPage extends StatefulWidget {
   @override
   _CreateGroupPageState createState() => _CreateGroupPageState();
 }
 
 class _CreateGroupPageState extends State<CreateGroupPage> {
-  final TextEditingController _txtTenNhom = TextEditingController();
-  //final FocusNode _focusTen = FocusNode(); // FocusNode để đặt con trỏ vào TextField
-  List<NguoiDung> selectedUsers = [];
-  int _newGroupid = 0;
-
+  final TextEditingController _txtTenNhom =
+      TextEditingController(); // Nhập tên nhóm
+  List<NguoiDung> selectedUsers = []; // Danh sách người dùng được chọn
+  int _newGroupid = 0; // ID nhóm mới được tạo
+  TextEditingController _searchController =
+      TextEditingController(); //Nhập tên người dùng cần tìm
+  String _searchTerm = '';
+  // DB helper cho các bảng
   late Future<List<NguoiDung>> users;
   final NhomDBHelper nhom_dbHelper = NhomDBHelper();
   final NguoiDungDBHelper db = NguoiDungDBHelper();
   final ChiTietNhomDBHelper chiTietNhom_dbHelper = ChiTietNhomDBHelper();
 
-   void _onItemTapped(int index) {
-    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
-  if (index == 0) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const PaymentHistoryScreen())
-    );
-    
-  } else if (index == 1) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const Home()),
-    );
-  } else if (index == 2) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
-    );
-  }
+  // Xử lý chuyển tab dưới BottomNavigationBar
+  void _onItemTapped(int index) {
+    final _currentUser =
+        Provider.of<UserProvider>(context, listen: false).currentUser;
+
+    if (index == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PaymentHistoryScreen()),
+      );
+    } else if (index == 1) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const Home()));
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentScreen(nguoiDung: _currentUser!),
+        ),
+      );
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    _initDBNguoiDung();
+    _initDBNguoiDung(); // Load dữ liệu người dùng ban đầu
   }
 
+  // Nếu chưa có người dùng nào, chèn dữ liệu mẫu
   Future<void> _initDBNguoiDung() async {
     List<NguoiDung> nguoiDungs = await db.getNguoiDungs();
 
     if (nguoiDungs.isEmpty) {
-      // Nếu danh sách trống, thêm một sinh viên mới
-      NguoiDung user1 = NguoiDung(
-        hoTen: "Alice Nguyen",
-        email: "alice@example.com",
-        matKhau: "123456",
-        soTaiKhoan: "1234567890",
-        nganHang: "Vietcombank",
-        avatar: "https://i.pravatar.cc/150?img=1",
+      await db.insertNguoiDung(
+        NguoiDung(
+          hoTen: "Alice Nguyen",
+          email: "alice@example.com",
+          matKhau: "123456",
+          soTaiKhoan: "1234567890",
+          nganHang: "Vietcombank",
+          avatar: "https://i.pravatar.cc/150?img=1",
+        ),
       );
-      await db.insertNguoiDung(user1);
-      NguoiDung user2 = NguoiDung(
-        hoTen: "Bob Tran",
-        email: "bob@example.com",
-        matKhau: "123456",
-        soTaiKhoan: "9876543210",
-        nganHang: "TPBank",
-        avatar: "https://i.pravatar.cc/150?img=2",
+      await db.insertNguoiDung(
+        NguoiDung(
+          hoTen: "Bob Tran",
+          email: "bob@example.com",
+          matKhau: "123456",
+          soTaiKhoan: "9876543210",
+          nganHang: "TPBank",
+          avatar: "https://i.pravatar.cc/150?img=2",
+        ),
       );
-      await db.insertNguoiDung(user2);
     }
 
     setState(() {
@@ -99,61 +148,67 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     });
   }
 
-  Future<void> _loadNguoiDung() async {
-    List<NguoiDung> list = await db.getNguoiDungs();
-    setState(() {
-      users = list as Future<List<NguoiDung>>;
-    });
-  }
-
+  // Tạo nhóm mới
   Future<void> _themNhom() async {
     String name = _txtTenNhom.text.trim();
+
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: const Text("Vui lòng nhập đầy đủ thông tin")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Vui lòng nhập đầy đủ thông tin")));
       return;
     }
 
+    // 1. Tạo nhóm
     Groups gr = Groups(name: name);
     _newGroupid = await nhom_dbHelper.insertGroup(gr);
 
-    await _themThanhVienNhom();
-
-    //Navigator.pop(context); // Quay lại màn hình trước
-    //_txtTenNhom.clear();
-    //FocusScope.of(context).requestFocus(_focusTen); // Đưa con trỏ về ô nhập tên nhóm
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          "Nhóm '$name'  đã được tạo với ${selectedUsers.length} bạn bè!",
-        ),
-      ),
-    );
-  }
-
-  Future<void> _themThanhVienNhom() async {
-    for (int i = 0; i < selectedUsers.length; i++) {
+    // 2. Thêm người tạo nhóm là admin
+    final currentUser =
+        Provider.of<UserProvider>(context, listen: false).currentUser;
+    if (currentUser != null && currentUser.id != null) {
       await chiTietNhom_dbHelper.insertThanhVien(
         ChiTietNhom(
           nID: _newGroupid,
-          uID: selectedUsers[i].id!,
+          uID: currentUser.id!,
+          vaiTro: "admin",
+          ngayThamGia: DateTime.now(),
+        ),
+      );
+    }
+
+    // 3. Thêm các thành viên được chọn
+    for (NguoiDung user in selectedUsers) {
+      await chiTietNhom_dbHelper.insertThanhVien(
+        ChiTietNhom(
+          nID: _newGroupid,
+          uID: user.id!,
           vaiTro: "member",
           ngayThamGia: DateTime.now(),
         ),
       );
     }
-    // ScaffoldMessenger.of(context).showSnackBar(
-    //   SnackBar(content: Text("Thêm các thành viên nhóm đã thành công!")),
-    // );
+
+    // 4. Thông báo tạo thành công
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          "Nhóm '$name' đã được tạo với ${selectedUsers.length + 1} thành viên!",
+        ),
+      ),
+    );
+
+    _resetForm(); // Reset lại form sau khi tạo
   }
 
   @override
   void dispose() {
     _txtTenNhom.dispose();
+    _searchController.dispose(); // dispose thêm controller mới
     super.dispose();
   }
 
+  // Hiển thị bottom sheet để chọn bạn bè
   void _showFriendsBottomSheet() {
     showModalBottomSheet(
       context: context,
@@ -161,90 +216,141 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
+      isScrollControlled: true,
       builder: (BuildContext context) {
-        return FutureBuilder<List<NguoiDung>>(
-          future: users, // <-- đọc từ database
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
-            } else if (snapshot.hasError) {
-              return Center(child: Text('Lỗi: ${snapshot.error}'));
-            } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-              return Center(child: Text('Không có người dùng nào.'));
-            } else {
-              List<NguoiDung> availableNguoiDung = snapshot.data!;
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return FutureBuilder<List<NguoiDung>>(
+              future: users,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('Lỗi: ${snapshot.error}'));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return Center(child: Text('Không có người dùng nào.'));
+                } else {
+                  final _currentUser =
+                      Provider.of<UserProvider>(
+                        context,
+                        listen: false,
+                      ).currentUser;
+                  List<NguoiDung> allUsers = snapshot.data!;
+                  List<NguoiDung> filteredUsers =
+                      allUsers
+                          .where(
+                            (user) =>
+                                (user.id !=
+                                    _currentUser!.id) && // loại bỏ current user
+                                (user.hoTen.toLowerCase().contains(
+                                      _searchTerm.toLowerCase(),
+                                    ) ||
+                                    user.email.toLowerCase().contains(
+                                      _searchTerm.toLowerCase(),
+                                    )),
+                          )
+                          .toList();
 
-              return Container(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  children: [
-                    Text(
-                      "Chọn bạn bè",
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF00BFA6),
-                      ),
-                    ),
-                    SizedBox(height: 16),
-                    Expanded(
-                      child: ListView.builder(
-                        itemCount: availableNguoiDung.length,
-                        itemBuilder: (context, index) {
-                          NguoiDung user = availableNguoiDung[index];
-                          bool isSelected = selectedUsers.contains(user);
-                          return ListTile(
-                            leading: CircleAvatar(
-                              backgroundImage: NetworkImage(user.avatar ?? ""),
+                  return Container(
+                    padding: const EdgeInsets.all(16),
+                    height: MediaQuery.of(context).size.height * 0.8,
+                    child: Column(
+                      children: [
+                        Text(
+                          "Chọn bạn bè",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF00BFA6),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        // 🔍 Thanh tìm kiếm
+                        TextField(
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            hintText: 'Tìm theo tên hoặc email',
+                            prefixIcon: Icon(Icons.search),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            title: Text(user.hoTen),
-                            subtitle: Text(user.email),
-                            trailing:
-                                isSelected
-                                    ? Icon(
-                                      Icons.check,
-                                      color: Color(0xFF00BFA6),
-                                    )
-                                    : null,
-                            onTap: () {
-                              setState(() {
-                                if (isSelected) {
-                                  selectedUsers.remove(user);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        "Đã hủy chọn ${user.hoTen}",
-                                      ),
-                                    ),
-                                  );
-                                } else {
-                                  selectedUsers.add(user);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text("Đã thêm ${user.hoTen}"),
-                                    ),
-                                  );
-                                }
-                              });
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              _searchTerm = value;
+                            });
+                          },
+                        ),
+                        SizedBox(height: 16),
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: filteredUsers.length,
+                            itemBuilder: (context, index) {
+                              NguoiDung user = filteredUsers[index];
+                              bool isSelected = selectedUsers.contains(user);
+                              return ListTile(
+                                leading: CircleAvatar(
+                                  backgroundImage: NetworkImage(
+                                    user.avatar ?? "",
+                                  ),
+                                ),
+                                title: Text(user.hoTen),
+                                subtitle: Text(user.email),
+                                trailing:
+                                    isSelected
+                                        ? Icon(
+                                          Icons.check,
+                                          color: Color(0xFF00BFA6),
+                                        )
+                                        : null,
+                                onTap: () {
+                                  setState(() {
+                                    if (isSelected) {
+                                      selectedUsers.remove(user);
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            "Đã hủy chọn ${user.hoTen}",
+                                          ),
+                                        ),
+                                      );
+                                    } else {
+                                      selectedUsers.add(user);
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            "Đã thêm ${user.hoTen}",
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  });
+                                },
+                              );
                             },
-                          );
-                        },
-                      ),
+                          ),
+                        ),
+                        ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text("Xong"),
+                        ),
+                      ],
                     ),
-                    ElevatedButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: Text("Xong"),
-                    ),
-                  ],
-                ),
-              );
-            }
+                  );
+                }
+              },
+            );
           },
         );
       },
     );
   }
 
+  // Xóa người bạn đã chọn
   void _removeFriend(NguoiDung friend) {
     setState(() {
       selectedUsers.remove(friend);
@@ -257,6 +363,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     );
   }
 
+  // Reset form
   void _resetForm() {
     _txtTenNhom.clear();
     setState(() {
@@ -264,6 +371,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     });
   }
 
+  // Giao diện chính
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -278,7 +386,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
             ),
           ),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            padding: const EdgeInsets.all(24),
             child: Card(
               elevation: 4,
               shape: RoundedRectangleBorder(
@@ -287,7 +395,6 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Column(
-                  //mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       "Tạo Nhóm Mới",
@@ -305,7 +412,6 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                         prefixIcon: Icon(Icons.group, color: Color(0xFF00BFA6)),
                       ),
                     ),
-
                     SizedBox(height: 16),
                     Align(
                       alignment: Alignment.centerLeft,
@@ -316,6 +422,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                       ),
                     ),
                     SizedBox(height: 16),
+                    // Hiển thị danh sách bạn bè được chọn
                     if (selectedUsers.isNotEmpty)
                       Wrap(
                         spacing: 8,
@@ -324,20 +431,15 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                             selectedUsers.map((friend) {
                               return Chip(
                                 avatar: CircleAvatar(
-                                radius: 30,
-                                backgroundImage: NetworkImage(
-                                  friend.avatar?.isNotEmpty == true
-                                      ? friend.avatar!
-                                      : 'https://i.pravatar.cc/150?img=3',
+                                  backgroundImage: NetworkImage(
+                                    friend.avatar?.isNotEmpty == true
+                                        ? friend.avatar!
+                                        : 'https://i.pravatar.cc/150?img=3',
+                                  ),
                                 ),
-                                onBackgroundImageError: (_, __) {
-                                  // fallback nếu ảnh lỗi
-                                },
-                              ),
                                 label: Text(friend.hoTen),
                                 deleteIcon: Icon(Icons.close, size: 18),
                                 onDeleted: () => _removeFriend(friend),
-                                //backgroundColor: Color(0xFFE0F7F4),
                               );
                             }).toList(),
                       ),
@@ -371,8 +473,8 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
         ],
-        currentIndex: 0, // valid index
-        selectedItemColor: Colors.grey, // visually disables highlight
+        currentIndex: 0,
+        selectedItemColor: Colors.grey,
         unselectedItemColor: Colors.grey,
         onTap: _onItemTapped,
       ),
