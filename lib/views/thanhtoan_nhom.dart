@@ -1,5 +1,6 @@
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import '../models/nguoidung.dart';
 import '../models/nhom.dart';
@@ -11,6 +12,9 @@ import '../database/nguoidung_db_helper.dart';
 import '../database/chitietnhom_db_helper.dart';
 import '../database/chitieu_db_helper.dart';
 import '../database/chitietchitieu_db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
 // void main() {
 //   runApp(PaymentPageScreen());
@@ -262,6 +266,28 @@ class _PaymentPageState extends State<PaymentPage> {
     );
   }
 
+  // Xử lý chuyển tab dưới BottomNavigationBar
+  void _onItemTapped(int index) {
+    final _currentUser =
+        Provider.of<UserProvider>(context, listen: false).currentUser;
+
+    if (index == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PaymentHistoryPageScreen()),
+      );
+    } else if (index == 1) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const Home()));
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentScreen(nguoiDung: _currentUser!),
+        ),
+      );
+    }
+  }
+
   @override
   void dispose() {
     totalAmountController.dispose();
@@ -350,6 +376,17 @@ class _PaymentPageState extends State<PaymentPage> {
           ],
         ),
       ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.money), label: "Tra cứu nợ"),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
+        ],
+        currentIndex: 0,
+        selectedItemColor: Colors.grey,
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemTapped,
+      )
     );
   }
 }

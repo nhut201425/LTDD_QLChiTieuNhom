@@ -1,3 +1,4 @@
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_nhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
@@ -7,6 +8,8 @@ import 'package:app_ql_chi_tieu_nhom/database/chitietnhom_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/database/nguoidung_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
 class Member {
@@ -197,6 +200,28 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
+  // Xử lý chuyển tab dưới BottomNavigationBar
+  void _onItemTapped(int index) {
+    final _currentUser =
+        Provider.of<UserProvider>(context, listen: false).currentUser;
+
+    if (index == 0) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PaymentHistoryPageScreen()),
+      );
+    } else if (index == 1) {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const Home()));
+    } else if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => PaymentScreen(nguoiDung: _currentUser!),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -373,7 +398,10 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                       ),
                     ),
                     onPressed: () {
-                      // TODO: navigate to add new payment screen
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => PaymentPageScreen()
+                        ));
                     },
                     icon: const Icon(Icons.add),
                     label: const Text('Tạo thanh toán mới'),
@@ -384,6 +412,17 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
           ],
         ),
       ),
+      bottomNavigationBar: BottomNavigationBar(
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.money), label: "Tra cứu nợ"),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
+        ],
+        currentIndex: 0,
+        selectedItemColor: Colors.grey,
+        unselectedItemColor: Colors.grey,
+        onTap: _onItemTapped,
+      )
     );
   }
 }
