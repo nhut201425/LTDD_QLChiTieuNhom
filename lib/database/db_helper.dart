@@ -22,58 +22,60 @@ class DatabaseHelper {
     String path = join(await getDatabasesPath(), 'app_ql_group.db');
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE groups(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL
+            name TEXT NOT NULL,
+            avatarPath TEXT,
+            backgroundPath TEXT
           )
         ''');
 
         await db.execute('''
-      CREATE TABLE NguoiDung (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        HoTen TEXT,
-        Email TEXT,
-        MatKhau TEXT,
-        SoTaiKhoan TEXT,
-        NganHang TEXT,
-        Avatar TEXT
-      )
-    ''');
+          CREATE TABLE NguoiDung (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            HoTen TEXT,
+            Email TEXT,
+            MatKhau TEXT,
+            SoTaiKhoan TEXT,
+            NganHang TEXT,
+            Avatar TEXT
+          )
+        ''');
 
         await db.execute('''
-      CREATE TABLE ChiTietNhom (
-        U_ID INTEGER,
-        N_ID INTEGER,
-        VaiTro TEXT,
-        NgayThamGia TEXT,
-        PRIMARY KEY (U_ID, N_ID)
-      )
-    ''');
+          CREATE TABLE ChiTietNhom (
+            U_ID INTEGER,
+            N_ID INTEGER,
+            VaiTro TEXT,
+            NgayThamGia TEXT,
+            PRIMARY KEY (U_ID, N_ID)
+          )
+        ''');
 
         await db.execute('''
-      CREATE TABLE ChiTieu (
-        ID_ChiTieu INTEGER PRIMARY KEY AUTOINCREMENT,
-        ID_Nhom INTEGER,
-        NguoiThanhToan INTEGER,
-        SoTien REAL,
-        MoTa TEXT,
-        NgayChi TEXT
-      )
-    ''');
+          CREATE TABLE ChiTieu (
+            ID_ChiTieu INTEGER PRIMARY KEY AUTOINCREMENT,
+            ID_Nhom INTEGER,
+            NguoiThanhToan INTEGER,
+            SoTien REAL,
+            MoTa TEXT,
+            NgayChi TEXT
+          )
+        ''');
 
         await db.execute('''
-      CREATE TABLE ChiTietChiTieu (
-        ID_ChiTieu INTEGER,
-        U_ID INTEGER,
-        HeSoThanhToan REAL,
-        SoTienPhaiTra REAL,
-        TrangThai TEXT,
-        PRIMARY KEY (ID_ChiTieu, U_ID)
-      )
-    ''');
+          CREATE TABLE ChiTietChiTieu (
+            ID_ChiTieu INTEGER,
+            U_ID INTEGER,
+            HeSoThanhToan REAL,
+            SoTienPhaiTra REAL,
+            TrangThai TEXT,
+            PRIMARY KEY (ID_ChiTieu, U_ID)
+          )
+        ''');
       },
     );
   }
@@ -94,7 +96,7 @@ class DatabaseHelper {
     final List<Map<String, dynamic>> maps = await db.query('groups');
 
     return List.generate(maps.length, (i) {
-      return Groups(id: maps[i]['id'], name: maps[i]['name']);
+      return Groups.fromMap(maps[i]);
     });
   }
 
@@ -119,15 +121,15 @@ class DatabaseHelper {
     final db = await database;
     final result = await db.rawQuery(
       '''
-    SELECT SUM(SoTienPhaiTra) as tongNo
-    FROM ChiTietChiTieu
-    WHERE U_ID = ? AND TrangThai = 'chưa thanh toán'
-  ''',
+      SELECT SUM(SoTienPhaiTra) as tongNo
+      FROM ChiTietChiTieu
+      WHERE U_ID = ? AND TrangThai = 'chưa thanh toán'
+      ''',
       [userId],
     );
 
     return result.first['tongNo'] != null
-        ? result.first['tongNo'] as double
+        ? (result.first['tongNo'] as num).toDouble()
         : 0.0;
   }
 
@@ -137,7 +139,7 @@ class DatabaseHelper {
       'ChiTietChiTieu',
       {'TrangThai': 'Đã thanh toán'},
       where: 'U_ID = ? AND TrangThai = ?',
-      whereArgs: [userId, 'Chưa thanh toán'],
+      whereArgs: [userId, 'chưa thanh toán'],
     );
   }
 }

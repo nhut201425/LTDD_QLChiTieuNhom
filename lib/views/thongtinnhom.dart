@@ -1,6 +1,8 @@
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_nhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
 import 'package:app_ql_chi_tieu_nhom/models/chitietnhom.dart';
 import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
@@ -11,6 +13,7 @@ import 'package:app_ql_chi_tieu_nhom/views/thongtincanhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+import 'package:app_ql_chi_tieu_nhom/database/nhom_db_helper.dart';
 
 class Member {
   final String name;
@@ -34,6 +37,8 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   final ChiTietNhomDBHelper chiTietNhomDB = ChiTietNhomDBHelper();
   final NguoiDungDBHelper nguoiDungDB = NguoiDungDBHelper();
   bool isAdmin = false;
+  final NhomDBHelper nhomDBHelper = NhomDBHelper();
+  late Groups group;
 
   final List<Map<String, dynamic>> paymentHistory = [
     {'title': 'Thanh toán tiền ăn', 'time': '14/05/2025 13:41', 'status': true},
@@ -44,8 +49,36 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   void initState() {
     super.initState();
     loadMembersAndRole();
+    group = widget.group;
   }
 
+  // Hàm chọn ảnh và cập nhật vào database & giao diện (avatar hoặc ảnh nền nhóm)
+  Future<void> _pickImage(bool isAvatar) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+
+    if (picked != null) {
+      String path = picked.path;
+
+      // Cập nhật vào DB
+      await nhomDBHelper.updateGroupImages(
+        group.id!,
+        isAvatar ? null : path,
+        isAvatar ? path : null,
+      );
+
+      // Cập nhật local state
+      setState(() {
+        if (isAvatar) {
+          group.avatarPath = path;
+        } else {
+          group.backgroundPath = path;
+        }
+      });
+    }
+  }
+
+  // Hàm lấy danh sách thành viên và vai trò của họ trong nhóm
   Future<void> loadMembersAndRole() async {
     final currentUser =
         Provider.of<UserProvider>(context, listen: false).currentUser;
@@ -100,6 +133,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
+  // Hàm hiển thị dialog thêm thành viê
   void _showAddMemberDialog() async {
     final allUsers = await nguoiDungDB.getNguoiDungs();
     final chiTietList = await chiTietNhomDB.getThanhVienByNhom(
@@ -228,6 +262,10 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       appBar: AppBar(
         title: const Text('Thông tin nhóm'),
         backgroundColor: Colors.teal,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
         actions: [
           if (isAdmin)
             IconButton(
@@ -244,20 +282,38 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
             Stack(
               alignment: Alignment.bottomCenter,
               children: [
-                Image.asset(
-                  'image/background.png',
-                  width: double.infinity,
-                  height: 175,
-                  fit: BoxFit.cover,
+                GestureDetector(
+                  onTap: () => _pickImage(false),
+                  child: Container(
+                    width: double.infinity,
+                    height: 175,
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image:
+                            group.backgroundPath != null
+                                ? FileImage(File(group.backgroundPath!))
+                                : const AssetImage('image/background.png')
+                                    as ImageProvider,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
                 ),
-                const Positioned(
+                Positioned(
                   bottom: 0,
-                  child: CircleAvatar(
-                    radius: 45,
-                    backgroundColor: Colors.white,
+                  child: GestureDetector(
+                    onTap: () => _pickImage(true),
                     child: CircleAvatar(
-                      radius: 40,
-                      backgroundImage: AssetImage('image/background.png'),
+                      radius: 45,
+                      backgroundColor: Colors.white,
+                      child: CircleAvatar(
+                        radius: 40,
+                        backgroundImage:
+                            group.avatarPath != null
+                                ? FileImage(File(group.avatarPath!))
+                                : const AssetImage('image/background.png')
+                                    as ImageProvider,
+                      ),
                     ),
                   ),
                 ),
@@ -400,8 +456,10 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => PaymentPageScreen()
-                        ));
+                        MaterialPageRoute(
+                          builder: (context) => PaymentPageScreen(),
+                        ),
+                      );
                     },
                     icon: const Icon(Icons.add),
                     label: const Text('Tạo thanh toán mới'),
@@ -422,7 +480,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
         selectedItemColor: Colors.grey,
         unselectedItemColor: Colors.grey,
         onTap: _onItemTapped,
-      )
+      ),
     );
   }
 }

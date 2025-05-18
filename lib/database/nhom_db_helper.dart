@@ -11,6 +11,7 @@ class NhomDBHelper {
 
   NhomDBHelper._internal();
   Future<Database> get database async => await DatabaseHelper().database;
+
   // Thêm group
   Future<int> insertGroup(Groups group) async {
     final db = await database;
@@ -27,7 +28,7 @@ class NhomDBHelper {
     final List<Map<String, dynamic>> maps = await db.query('groups');
 
     return List.generate(maps.length, (i) {
-      return Groups(id: maps[i]['id'], name: maps[i]['name']);
+      return Groups.fromMap(maps[i]);
     });
   }
 
@@ -42,18 +43,37 @@ class NhomDBHelper {
     );
   }
 
+  // Cập nhật ảnh nền và avatar nhóm
+  Future<void> updateGroupImages(
+    int groupId,
+    String? backgroundPath,
+    String? avatarPath,
+  ) async {
+    final db = await database;
+    await db.update(
+      'groups',
+      {
+        if (backgroundPath != null) 'backgroundPath': backgroundPath,
+        if (avatarPath != null) 'avatarPath': avatarPath,
+      },
+      where: "id = ?",
+      whereArgs: [groupId],
+    );
+  }
+
   // Xoá group
   Future<int> deleteGroup(int id) async {
     final db = await database;
     return await db.delete('groups', where: "id = ?", whereArgs: [id]);
   }
 
-Future<Groups?> getGroupsByID(int id) async {
+  // Lấy group theo ID
+  Future<Groups?> getGroupsByID(int id) async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query(
-      'Nhom',                    // Tên bảng
-      where: 'id = ?',          // Điều kiện lọc
-      whereArgs: [id],          // Giá trị truyền vào
+      'groups', // Tên bảng
+      where: 'id = ?', // Điều kiện lọc
+      whereArgs: [id], // Giá trị truyền vào
     );
 
     if (maps.isNotEmpty) {
