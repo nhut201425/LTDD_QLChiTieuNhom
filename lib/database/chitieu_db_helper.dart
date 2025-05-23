@@ -39,4 +39,17 @@ class ChiTieuDBHelper {
     final db = await database;
     return await db.delete('ChiTieu');
   }
+  Future<List<ChiTieu>> getChiTieuByGroupId(int groupId) async {
+  final db = await database;
+  final List<Map<String, dynamic>> maps = await db.query(
+    'ChiTieu',
+    where: 'ID_Nhom = ?',
+    whereArgs: [groupId],
+  );
+
+  return List.generate(maps.length, (i) {
+    return ChiTieu.fromMap(maps[i]);
+  });
+}
+
 }

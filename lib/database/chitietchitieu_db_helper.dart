@@ -42,4 +42,19 @@ class ChiTietChiTieuDBHelper {
     final db = await database;
     return await db.delete('ChiTietChiTieu');
   }
+
+  Future<List<ChiTietChiTieu>> getChiTietChiTieuByChiTieuId(
+    int chiTieuId,
+  ) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'ChiTietChiTieu',
+      where: 'ID_ChiTieu = ?',
+      whereArgs: [chiTieuId],
+    );
+
+    return List.generate(maps.length, (i) {
+      return ChiTietChiTieu.fromMap(maps[i]);
+    });
+  }
 }
