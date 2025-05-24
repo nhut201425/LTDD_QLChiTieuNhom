@@ -82,4 +82,19 @@ class NhomDBHelper {
       return null; // Không tìm thấy nhóm
     }
   }
+
+  Future<List<Groups>> getGroupsByUserID(int userId) async {
+    final db = await database;
+    final List<Map<String, dynamic>> result = await db.rawQuery(
+      '''
+    SELECT n.*
+    FROM groups n
+    JOIN ChiTietNhom ct ON ct.N_ID = n.id
+    WHERE ct.U_ID = ?
+  ''',
+      [userId],
+    );
+
+    return result.map((e) => Groups.fromMap(e)).toList();
+  }
 }
