@@ -457,7 +457,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => PaymentPageScreen(),
+                          builder: (context) => PaymentPage(selectedGroup: group),
                         ),
                       );
                     },

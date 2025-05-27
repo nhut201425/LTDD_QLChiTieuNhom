@@ -20,37 +20,35 @@ import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
-// Import provider
-import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+// void main() async {
+//   WidgetsFlutterBinding.ensureInitialized();
 
-  NguoiDung tester = NguoiDung(
-    hoTen: "User Test",
-    email: "test@example.com",
-    matKhau: "123456",
-    soTaiKhoan: "123456789",
-    nganHang: "MB Bank",
-    avatar: "",
-  );
+//   NguoiDung tester = NguoiDung(
+//     hoTen: "User Test",
+//     email: "test@example.com",
+//     matKhau: "123456",
+//     soTaiKhoan: "123456789",
+//     nganHang: "MB Bank",
+//     avatar: "",
+//   );
 
-  int? kt = await NguoiDungDBHelper().layIdNguoiDungTheoTen(tester.hoTen);
-  if (kt == null) {
-    kt = await NguoiDungDBHelper().insertNguoiDung(tester);
-  }
+//   int? kt = await NguoiDungDBHelper().layIdNguoiDungTheoTen(tester.hoTen);
+//   if (kt == null) {
+//     kt = await NguoiDungDBHelper().insertNguoiDung(tester);
+//   }
 
-  UserProvider userProvider = UserProvider();
-  NguoiDung? currentUser = await NguoiDungDBHelper().getNguoiDungById(kt);
-  userProvider.setUser(currentUser!);
+//   UserProvider userProvider = UserProvider();
+//   NguoiDung? currentUser = await NguoiDungDBHelper().getNguoiDungById(kt);
+//   userProvider.setUser(currentUser!);
 
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => userProvider,
-      child: PaymentPageScreen(),
-    ),
-  );
-}
+//   runApp(
+//     ChangeNotifierProvider(
+//       create: (_) => userProvider,
+//       child: PaymentPageScreen(),
+//     ),
+//   );
+// }
 
 class MemberPayment {
   final NguoiDung user;
@@ -59,21 +57,26 @@ class MemberPayment {
   MemberPayment({required this.user, this.factor = 1});
 }
 
-class PaymentPageScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Quản Lý Chi Tiêu Nhóm',
-      debugShowCheckedModeBanner: false,
-      home: PaymentPage(),
-    );
-  }
-}
+// class PaymentPageScreen extends StatelessWidget {
+//   @override
+//   Widget build(BuildContext context) {
+//     return MaterialApp(
+//       title: 'Quản Lý Chi Tiêu Nhóm',
+//       debugShowCheckedModeBanner: false,
+//       home: PaymentPage(),
+//     );
+//   }
+// }
 
 class PaymentPage extends StatefulWidget {
+  final Groups selectedGroup;
+
+  const PaymentPage({Key? key, required this.selectedGroup}) : super(key: key);
+
   @override
-  _PaymentPageState createState() => _PaymentPageState();
+  State<PaymentPage> createState() => _PaymentPageState();
 }
+
 
 class _PaymentPageState extends State<PaymentPage> {
   final NguoiDungDBHelper userDB = NguoiDungDBHelper();
@@ -101,63 +104,24 @@ class _PaymentPageState extends State<PaymentPage> {
   @override
   void initState() {
     super.initState();
-    _initDB();
-    _loadUserAndGroups();
+    _selectedGroup = widget.selectedGroup;
   }
 
-  Future<void> _initDB() async {
-    int idNhom = await groupDB.insertGroup(Groups(name: 'Nhóm Du Lịch'));
-    await userDB.insertNguoiDung(
-      NguoiDung(
-        hoTen: "Alice Nguyen",
-        email: "alice@example.com",
-        matKhau: "123456",
-        soTaiKhoan: "1234567890",
-        nganHang: "Vietcombank",
-      ),
-    );
-    await userDB.insertNguoiDung(
-      NguoiDung(
-        hoTen: "Bob Tran",
-        email: "bob@example.com",
-        matKhau: "123456",
-        soTaiKhoan: "9876543210",
-        nganHang: "TPBank",
-      ),
-    );
 
-    await detailDB.insertThanhVien(
-      ChiTietNhom(
-        uID: 1,
-        nID: idNhom,
-        vaiTro: 'Admin',
-        ngayThamGia: DateTime.now(),
-      ),
-    );
-    await detailDB.insertThanhVien(
-      ChiTietNhom(
-        uID: 2,
-        nID: idNhom,
-        vaiTro: 'Member',
-        ngayThamGia: DateTime.now(),
-      ),
-    );
+  
 
-    await _loadMembers();
-  }
+  // Future<void> _loadUserAndGroups() async {
+  //   _currentUser =
+  //       Provider.of<UserProvider>(context, listen: false).currentUser;
+  //   if (_currentUser == null) return;
+  //   _userGroups = await groupDB.getGroupsByUserID(_currentUser!.id!);
+  //   if (_userGroups.isNotEmpty) {
+  //     _selectedGroup = _userGroups.first;
+  //     await _loadMembers();
+  //   }
 
-  Future<void> _loadUserAndGroups() async {
-    _currentUser =
-        Provider.of<UserProvider>(context, listen: false).currentUser;
-    if (_currentUser == null) return;
-    _userGroups = await groupDB.getGroupsByUserID(_currentUser!.id!);
-    if (_userGroups.isNotEmpty) {
-      _selectedGroup = _userGroups.first;
-      await _loadMembers();
-    }
-
-    setState(() {});
-  }
+  //   setState(() {});
+  // }
 
   Future<void> _loadMembers() async {
     if (_selectedGroup == null || _selectedGroup!.id == null) return;
