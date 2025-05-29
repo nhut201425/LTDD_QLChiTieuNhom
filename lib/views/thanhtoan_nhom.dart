@@ -105,6 +105,7 @@ class _PaymentPageState extends State<PaymentPage> {
   void initState() {
     super.initState();
     _selectedGroup = widget.selectedGroup;
+    _loadMembers();
   }
 
 
@@ -353,11 +354,11 @@ class _PaymentPageState extends State<PaymentPage> {
               ),
             ),
             SizedBox(height: 15),
-            if (_userGroups.isEmpty)
-              Text(
-                "Người dùng không có nhóm!",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-              ),
+            // if (_userGroups.isEmpty)
+            //   Text(
+            //     "Người dùng không có nhóm!",
+            //     style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            //   ),
             if (_userGroups.isNotEmpty)
               Text(
                 "Chọn nhóm",
