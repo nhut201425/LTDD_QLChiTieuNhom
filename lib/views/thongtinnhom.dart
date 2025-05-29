@@ -284,36 +284,71 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               children: [
                 GestureDetector(
                   onTap: () => _pickImage(false),
-                  child: Container(
-                    width: double.infinity,
-                    height: 175,
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image:
-                            group.backgroundPath != null
-                                ? FileImage(File(group.backgroundPath!))
-                                : const AssetImage('image/background.png')
-                                    as ImageProvider,
-                        fit: BoxFit.cover,
+                  child: Stack(
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        height: 195,
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                            image:
+                                group.backgroundPath != null
+                                    ? FileImage(File(group.backgroundPath!))
+                                    : const AssetImage('image/background.png')
+                                        as ImageProvider,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
-                    ),
+                      const Positioned(
+                        right: 15,
+                        top: 15,
+                        child: CircleAvatar(
+                          radius: 16,
+                          backgroundColor: Colors.black54,
+                          child: Icon(
+                            Icons.camera_alt,
+                            color: Colors.white,
+                            size: 18,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 Positioned(
                   bottom: 0,
                   child: GestureDetector(
                     onTap: () => _pickImage(true),
-                    child: CircleAvatar(
-                      radius: 45,
-                      backgroundColor: Colors.white,
-                      child: CircleAvatar(
-                        radius: 40,
-                        backgroundImage:
-                            group.avatarPath != null
-                                ? FileImage(File(group.avatarPath!))
-                                : const AssetImage('image/background.png')
-                                    as ImageProvider,
-                      ),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CircleAvatar(
+                          radius: 45,
+                          backgroundColor: Colors.white,
+                          child: CircleAvatar(
+                            radius: 40,
+                            backgroundImage:
+                                group.avatarPath != null
+                                    ? FileImage(File(group.avatarPath!))
+                                    : const AssetImage('image/background.png')
+                                        as ImageProvider,
+                          ),
+                        ),
+                        const Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: CircleAvatar(
+                            radius: 14,
+                            backgroundColor: Colors.black54,
+                            child: Icon(
+                              Icons.camera_alt,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -457,7 +492,8 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => PaymentPage(selectedGroup: group),
+                          builder:
+                              (context) => PaymentPage(selectedGroup: group),
                         ),
                       );
                     },
