@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 // Import các model
 import '../models/nguoidung.dart';
 import '../models/nhom.dart';
-import '../models/chitietnhom.dart';
 import '../models/chitieu.dart';
 import '../models/chitietchitieu.dart';
 
@@ -97,6 +96,7 @@ class _PaymentPageState extends State<PaymentPage> {
   double totalAmount = 0;
   NguoiDung? _selectedPayer;
 
+  // ignore: unused_field
   NguoiDung? _currentUser;
   List<Groups> _userGroups = [];
   Groups? _selectedGroup;
@@ -175,6 +175,17 @@ class _PaymentPageState extends State<PaymentPage> {
         ),
       );
     }
+
+    await chiTietChiTieuDB.insertChiTiet(
+      ChiTietChiTieu(
+        idChiTieu: chiTieuID,
+        uId: _selectedPayer!.id!,
+        heSoThanhToan: 0, // Không phải trả
+        soTienPhaiTra: 0,
+        trangThai: 'Đã thanh toán',
+      ),
+    );
+
 
     showDialog(
       context: context,

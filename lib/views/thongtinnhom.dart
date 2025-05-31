@@ -438,6 +438,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => PaymentHistoryPageScreen(),
+                          //builder: (_) => GroupPaymentsScreen(),
                         ),
                       );
                     },

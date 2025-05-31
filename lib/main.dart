@@ -29,8 +29,8 @@ class RunApp extends StatelessWidget{
     return MaterialApp(
       title: 'App',
       debugShowCheckedModeBanner: false,
+      //home: MarkPaymentScreen(),
       home: Login(),
-      //home: Home(),
     );
   }
 }

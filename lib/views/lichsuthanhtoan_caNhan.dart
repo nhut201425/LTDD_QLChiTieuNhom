@@ -1,9 +1,11 @@
-import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
-import 'package:provider/provider.dart';
-import 'package:app_ql_chi_tieu_nhom/models/giaodich.dart';
+import 'package:app_ql_chi_tieu_nhom/models/debt.dart';
+import 'package:app_ql_chi_tieu_nhom/database/chitietchitieu_db_helper.dart';
+import 'package:intl/intl.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
   const PaymentHistoryScreen({super.key});
@@ -13,79 +15,96 @@ class PaymentHistoryScreen extends StatefulWidget {
 }
 
 class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
-
   int _selectedIndex = 0;
-  List<GiaoDich> giaoDichList = [
-  GiaoDich(id: 1, moTa: 'Thanh toán tiền ăn', soTien: 150000, ngay: DateTime(2024, 3, 30), trangThai: 'Thành công'),
-  GiaoDich(id: 2, moTa: 'Chi phí nhóm đi chơi', soTien: 300000, ngay: DateTime(2024, 4, 2), trangThai: 'Thành công'),
-];
+  late Future<List<Debt>> _debtsFuture;
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final user = Provider.of<UserProvider>(context, listen: false).currentUser;
+    if (user != null) {
+      _debtsFuture = ChiTietChiTieuDBHelper().getKhoanNoCuaNguoiDung(user.id!);
+    }
+  }
 
   void _onItemTapped(int index) {
-    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
-  if (index == 0) {
+    final currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
+
+    if (index == 1) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const Home()),
+      );
+    } else if (index == 2 && currentUser != null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: currentUser)),
+      );
+    }
+
     setState(() {
       _selectedIndex = index;
     });
-  } else if (index == 1) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const Home()),
-    );
-  } else if (index == 2) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
-    );
   }
-}
 
   @override
   Widget build(BuildContext context) {
+    // ignore: unused_local_variable
+    final dateFormat = DateFormat('yyyy-MM-dd');
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Lịch sử thanh toán'),
+        title: const Text('Lịch sử khoản nợ'),
         backgroundColor: Colors.blueAccent,
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.all(16.0),
-        itemCount: 5, // Số lượng giao dịch mẫu
-        itemBuilder: (context, index) {
-          return Card(
-            elevation: 3,
-            margin: const EdgeInsets.symmetric(vertical: 10),
-            child: ListTile(
-              leading: Icon(Icons.payment, color: Colors.blueAccent),
-              title: Text('Giao dịch #$index', style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Ngày: 2024-03-30'),
-                  Text('Số tiền: 200000 VND'),
-                  Text('Trạng thái: Thành công', style: TextStyle(color: Colors.green)),
-                ],
-              ),
-              trailing: Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
-            ),
+      body: FutureBuilder<List<Debt>>(
+        future: _debtsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return const Center(child: Text('Bạn không có khoản nợ nào.'));
+          }
+
+          final debts = snapshot.data!;
+          return ListView.builder(
+            padding: const EdgeInsets.all(16.0),
+            itemCount: debts.length,
+            itemBuilder: (context, index) {
+              final debt = debts[index];
+              return Card(
+                elevation: 3,
+                margin: const EdgeInsets.symmetric(vertical: 10),
+                child: ListTile(
+                  leading: const Icon(Icons.attach_money, color: Colors.blueAccent),
+                  title: Text(debt.moTaChiTieu, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Ngày chi: ${debt.ngayChi}'),
+                      Text('Số tiền phải trả: ${debt.soTienPhaiTra.toStringAsFixed(0)} VND'),
+                      Text(
+                        'Trạng thái: ${debt.trangThai}',
+                        style: TextStyle(
+                          color: debt.trangThai.toLowerCase() == 'đã trả' ? Colors.green : Colors.orange,
+                        ),
+                      ),
+                    ],
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                ),
+              );
+            },
           );
         },
       ),
-
       bottomNavigationBar: BottomNavigationBar(
-        items: const <BottomNavigationBarItem>[
-          
-          BottomNavigationBarItem(
-            icon: Icon(Icons.money),
-            label: 'Tra cứu nợ',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Trang chủ',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Thanh toán',
-          ),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.money), label: 'Tra cứu nợ'),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Trang chủ'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Thanh toán'),
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: Colors.blue,

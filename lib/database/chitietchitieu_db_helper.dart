@@ -1,3 +1,4 @@
+import 'package:app_ql_chi_tieu_nhom/models/debt.dart';
 import 'package:sqflite/sqflite.dart';
 import '../database/db_helper.dart';
 import '../models/chitietchitieu.dart';
@@ -57,4 +58,52 @@ class ChiTietChiTieuDBHelper {
       return ChiTietChiTieu.fromMap(maps[i]);
     });
   }
-}
+
+  Future<List<Debt>> getKhoanNoCuaNguoiDung(int userId) async {
+  final db = await database;
+  final result = await db.rawQuery('''
+    SELECT 
+      ctt.ID_ChiTieu,
+      ctt.U_ID,
+      ctt.SoTienPhaiTra,
+      ctt.TrangThai,
+      ct.MoTa,
+      ct.NgayChi
+    FROM ChiTietChiTieu ctt
+    JOIN ChiTieu ct ON ct.ID_ChiTieu = ctt.ID_ChiTieu
+    WHERE ctt.U_ID = ?
+  ''', [userId]);
+
+  return result.map((row) => Debt.fromMap(row)).toList();
+  }
+  Future<void> updateTrangThai(int idChiTieu, int userId, String trangThai) async {
+  final db = await database;
+  await db.update(
+    'ChiTietChiTieu',
+    {'TrangThai': trangThai},
+    where: 'ID_ChiTieu = ? AND U_ID = ?',
+    whereArgs: [idChiTieu, userId],
+  );
+  }
+  Future<List<Debt>> getDebtsByChiTieuId(int idChiTieu) async {
+  final db = await database;
+  final result = await db.rawQuery('''
+    SELECT 
+      ctt.ID_ChiTieu,
+      ctt.U_ID,
+      ctt.SoTienPhaiTra,
+      ctt.TrangThai,
+      ct.MoTa,
+      ct.NgayChi
+    FROM ChiTietChiTieu ctt
+    JOIN ChiTieu ct ON ct.ID_ChiTieu = ctt.ID_ChiTieu
+    WHERE ctt.ID_ChiTieu = ?
+  ''', [idChiTieu]);
+
+  return result.map((row) => Debt.fromMap(row)).toList();
+  }
+
+
+
+  }
+

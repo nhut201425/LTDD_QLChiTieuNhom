@@ -1,35 +1,80 @@
-//ONLY FOR TESTING
-import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../provider/nhom_provider.dart';
+import '../database/chitietchitieu_db_helper.dart';
+import '../models/debt.dart';
+import '../provider/UserProvider.dart';
 
-class GroupListScreen extends StatelessWidget {
+class UserDebtsPage extends StatefulWidget {
+  const UserDebtsPage({Key? key}) : super(key: key);
+
+  @override
+  State<UserDebtsPage> createState() => _UserDebtsPageState();
+}
+
+class _UserDebtsPageState extends State<UserDebtsPage> {
+  late Future<List<Debt>> _debtsFuture;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final user = Provider.of<UserProvider>(context, listen: false).currentUser;
+    if (user != null) {
+      _debtsFuture = ChiTietChiTieuDBHelper().getKhoanNoCuaNguoiDung(user.id!);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final groupProvider = Provider.of<GroupProvider>(context);
-    final groups = groupProvider.groups;
+    final currentUser = Provider.of<UserProvider>(context).currentUser;
+
+    if (currentUser == null) {
+      return const Scaffold(
+        body: Center(child: Text('Không tìm thấy người dùng')),
+      );
+    }
 
     return Scaffold(
-      appBar: AppBar(title: Text('Group List')),
-      body: groups.isEmpty
-          ? Center(child: Text('No groups found.'))
-          : ListView.builder(
-              itemCount: groups.length,
-              itemBuilder: (context, index) {
-                Groups group = groups[index];
-                return ListTile(
-                  leading: CircleAvatar(child: Text('${group.id ?? "?"}')),
-                  title: Text(group.name),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () async {
-          // For testing: Add a dummy group
-          await groupProvider.addGroup(Groups(name: 'Group ${groups.length + 1}'));
+      appBar: AppBar(title: const Text('Khoản nợ của tôi')),
+      body: FutureBuilder<List<Debt>>(
+        future: _debtsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (snapshot.hasError) {
+            return Center(child: Text('Lỗi: ${snapshot.error}'));
+          }
+
+          final debts = snapshot.data ?? [];
+
+          if (debts.isEmpty) {
+            return const Center(child: Text('Bạn không có khoản nợ nào.'));
+          }
+
+          return ListView.builder(
+            itemCount: debts.length,
+            itemBuilder: (context, index) {
+              final debt = debts[index];
+
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: ListTile(
+                  title: Text(debt.moTaChiTieu),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      Text('Phải trả: ${debt.soTienPhaiTra.toStringAsFixed(0)} VND'),
+                      Text('Ngày chi: ${debt.ngayChi}'),
+                      Text('Trạng thái: ${debt.trangThai}'),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
         },
-        child: Icon(Icons.add),
       ),
     );
   }

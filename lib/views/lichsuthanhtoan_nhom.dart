@@ -1,3 +1,4 @@
+import 'package:app_ql_chi_tieu_nhom/views/mark_payment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../database/chitieu_db_helper.dart';
@@ -99,46 +100,68 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Lịch sử thanh toán')),
       body: Column(
-        children: [
-          buildFilters(),
-          const Divider(),
-          Expanded(
-            child: ListView.builder(
-              itemCount: filteredRecords.length,
-              itemBuilder: (context, index) {
-                final record = filteredRecords[index];
-                final status =
-                    record['trangThai'] == 1
-                        ? 'Đã thanh toán'
-                        : 'Chưa thanh toán';
+      children: [
+        buildFilters(),
+        const Divider(),
+        Expanded(
+          child: ListView.builder(
+            itemCount: filteredRecords.length,
+            itemBuilder: (context, index) {
+              final record = filteredRecords[index];
+              final status = record['trangThai'] == 1
+                  ? 'Đã thanh toán'
+                  : 'Chưa thanh toán';
 
-                return ListTile(
-                  title: Text('${record['nguoiTao']} → ${record['nguoiNhan']}'),
-                  subtitle: Text(
-                    '${record['moTa']} • ${formatDate(DateTime.parse(record['ngayChi']))}',
-                  ),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(formatCurrency(record['soTien'].toDouble())),
-                      Text(
-                        status,
-                        style: TextStyle(
-                          color:
-                              record['trangThai'] == 1
-                                  ? Colors.green
-                                  : Colors.red,
-                        ),
+              return ListTile(
+                title: Text('${record['nguoiTao']} → ${record['nguoiNhan']}'),
+                subtitle: Text(
+                  '${record['moTa']} • ${formatDate(DateTime.parse(record['ngayChi']))}',
+                ),
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(formatCurrency(record['soTien'].toDouble())),
+                    Text(
+                      status,
+                      style: TextStyle(
+                        color: record['trangThai'] == 1
+                            ? Colors.green
+                            : Colors.red,
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.check_circle_outline),
+              label: const Text("Đánh dấu thanh toán"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                textStyle: const TextStyle(fontSize: 16),
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>  GroupPaymentsScreen(), 
                   ),
                 );
               },
             ),
           ),
-        ],
-      ),
+        ),
+      ],
+    ),
     );
   }
 
