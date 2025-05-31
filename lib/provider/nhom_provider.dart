@@ -1,4 +1,3 @@
-
 import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
 import 'package:flutter/material.dart';
 import '../database/db_helper.dart';
@@ -19,7 +18,7 @@ class GroupProvider extends ChangeNotifier {
 
   Future<void> deleteGroup(int id) async {
     await DatabaseHelper().deleteGroup(id);
-    loadGroups();
+    await loadGroups();
   }
 
   Future<void> updateGroup(Groups group) async {
