@@ -76,14 +76,16 @@ class ChiTietChiTieuDBHelper {
 
   return result.map((row) => Debt.fromMap(row)).toList();
   }
-  Future<void> updateTrangThai(int idChiTieu, int userId, String trangThai) async {
+  Future<void> updateTrangThai(int userId, int chiTieuId, String trangThai) async {
   final db = await database;
   await db.update(
     'ChiTietChiTieu',
-    {'TrangThai': trangThai},
-    where: 'ID_ChiTieu = ? AND U_ID = ?',
-    whereArgs: [idChiTieu, userId],
+    {'trangThai': trangThai},
+    where: 'U_ID = ? AND ID_ChiTieu = ?',
+    whereArgs: [userId, chiTieuId],
   );
+
+
   }
   Future<List<Debt>> getDebtsByChiTieuId(int idChiTieu) async {
   final db = await database;
@@ -102,8 +104,5 @@ class ChiTietChiTieuDBHelper {
 
   return result.map((row) => Debt.fromMap(row)).toList();
   }
-
-
-
   }
 

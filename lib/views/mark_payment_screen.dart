@@ -20,15 +20,15 @@ class _GroupPaymentsScreenState extends State<GroupPaymentsScreen> {
   Future<void> _fetchChiTieuList() async {
     final list = await ChiTieuDBHelper().getAllChiTieu();
     setState(() {
-      chiTieus = list
-          .map((ct) => {
-                'id': ct.id,
-                'moTa': ct.moTa,
-                'ngayChi': ct.ngayChi,
-              })
-          .toList();
+      chiTieus = list.map((ct) => {
+        'id': ct.id,
+        'moTa': ct.moTa,
+        'ngayChi': ct.ngayChi,
+        'nguoiThanhToan': ct.nguoiThanhToan,
+      }).toList();
     });
   }
+
 
   Future<void> _fetchDebtsForChiTieu(int idChiTieu) async {
     final result = await ChiTietChiTieuDBHelper().getDebtsByChiTieuId(idChiTieu);
@@ -43,6 +43,15 @@ class _GroupPaymentsScreenState extends State<GroupPaymentsScreen> {
     await _fetchDebtsForChiTieu(idChiTieu);
   }
 
+  int? getNguoiThanhToan() {
+    final selected = chiTieus.firstWhere(
+      (ct) => ct['id'] == selectedChiTieuId,
+      orElse: () => {},
+    );
+    return selected['nguoiThanhToan'];
+  }
+
+
   @override
   void initState() {
     super.initState();
@@ -54,6 +63,9 @@ class _GroupPaymentsScreenState extends State<GroupPaymentsScreen> {
     final userMap = {
       for (var u in Provider.of<UserProvider>(context).users) u.id!: u.hoTen,
     };
+
+    final currentUserId = Provider.of<UserProvider>(context).currentUser?.id;
+
 
     return Scaffold(
       appBar: AppBar(title: const Text('Quản lý thanh toán nhóm')),
@@ -92,10 +104,12 @@ class _GroupPaymentsScreenState extends State<GroupPaymentsScreen> {
                             ],
                           ),
                           trailing: debt.trangThai != 'Đã thanh toán'
-                              ? ElevatedButton(
-                                  onPressed: () => _markAsPaid(debt.userId, debt.idChiTieu),
-                                  child: const Text('Xác nhận'),
-                                )
+                              ? (currentUserId == getNguoiThanhToan()
+                                  ? ElevatedButton(
+                                      onPressed: () => _markAsPaid(debt.userId, debt.idChiTieu),
+                                      child: const Text('Xác nhận'),
+                                    )
+                                  : null)
                               : const Icon(Icons.check_circle, color: Colors.green),
                         ),
                       );
