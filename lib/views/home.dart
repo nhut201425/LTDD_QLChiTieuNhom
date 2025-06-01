@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
@@ -17,13 +18,63 @@ class Home extends StatefulWidget {
 
 class ListItem extends StatelessWidget {
   final String groupName;
-  final VoidCallback onTap;   // thêm callback onTap
+  final String? avatarPath; // Ảnh đại diện nhóm có thể null
+  final VoidCallback onTap; // thêm callback onTap
 
-  const ListItem({super.key, required this.groupName, required this.onTap});
+  const ListItem({
+    super.key,
+    required this.groupName,
+    this.avatarPath,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(   // bọc GestureDetector
+    Widget imageWidget;
+
+    if (avatarPath != null && avatarPath!.isNotEmpty) {
+      if (avatarPath!.startsWith('http')) {
+        // Ảnh từ URL mạng
+        imageWidget = Image.network(
+          avatarPath!,
+          width: 100,
+          height: 100,
+          fit: BoxFit.cover,
+          errorBuilder:
+              (context, error, stackTrace) => Image.asset(
+                'image/placeholder.jpg',
+                width: 100,
+                height: 100,
+                fit: BoxFit.cover,
+              ),
+        );
+      } else {
+        // Ảnh từ file local
+        imageWidget = Image.file(
+          File(avatarPath!),
+          width: 100,
+          height: 100,
+          fit: BoxFit.cover,
+          errorBuilder:
+              (context, error, stackTrace) => Image.asset(
+                'image/placeholder.jpg',
+                width: 100,
+                height: 100,
+                fit: BoxFit.cover,
+              ),
+        );
+      }
+    } else {
+      // Không có ảnh thì dùng placeholder
+      imageWidget = Image.asset(
+        'image/placeholder.jpg',
+        width: 100,
+        height: 100,
+        fit: BoxFit.cover,
+      );
+    }
+    // bọc GestureDetector
+    return GestureDetector(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -33,7 +84,7 @@ class ListItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(10),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withAlpha((0.3 * 255).toInt()),
                 spreadRadius: 2,
                 blurRadius: 5,
                 offset: const Offset(0, 3),
@@ -47,19 +98,17 @@ class ListItem extends StatelessWidget {
                   topLeft: Radius.circular(10),
                   bottomLeft: Radius.circular(10),
                 ),
-                child: Image.asset(
-                  'image/placeholder.jpg',
-                  width: 100,
-                  height: 100,
-                  fit: BoxFit.cover,
-                ),
+                child: imageWidget,
               ),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(10.0),
                   child: Text(
                     groupName,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ),
@@ -77,26 +126,42 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() =>
-      Provider.of<GroupProvider>(context, listen: false).loadGroups());
+    Future.microtask(() async {
+      if (mounted) {
+        await Provider.of<GroupProvider>(context, listen: false).loadGroups();
+      }
+    });
   }
 
-  void _onItemTapped(int index) {
-    final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
+  void onItemTapped(int index) {
+    final currentUser =
+        Provider.of<UserProvider>(context, listen: false).currentUser;
+
     if (index == 1) {
+      // Trang chủ
       setState(() {
         _selectedIndex = index;
       });
     } else if (index == 0) {
+      // Tra cứu nợ
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
+        MaterialPageRoute(builder: (context) => PaymentHistoryScreen()),
       );
     } else if (index == 2) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
-      );
+      // Thanh toán
+      if (currentUser != null) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PaymentScreen(nguoiDung: currentUser),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Không tìm thấy thông tin người dùng')),
+        );
+      }
     }
   }
 
@@ -116,7 +181,9 @@ class _HomeState extends State<Home> {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const ProfileScreen()),
+                  MaterialPageRoute(
+                    builder: (context) => const ProfileScreen(),
+                  ),
                 );
               },
               child: const CircleAvatar(
@@ -127,7 +194,6 @@ class _HomeState extends State<Home> {
           ),
         ],
       ),
-
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
@@ -139,37 +205,36 @@ class _HomeState extends State<Home> {
         child: const Icon(Icons.add),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-
-      body: groups.isEmpty
-          ? const Center(child: Text("Không có nhóm nào"))
-          : ListView.builder(
-              itemCount: groups.length,
-        itemBuilder: (context, index) {
-          final group = groups[index];
-          return ListItem(
-            groupName: group.name,
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => GroupInfoPage(group: group),
-                ),
-              );
-            },
-          );
-        },
-      ),
-
+      body:
+          groups.isEmpty
+              ? const Center(child: Text("Không có nhóm nào"))
+              : ListView.builder(
+                itemCount: groups.length,
+                itemBuilder: (context, index) {
+                  final group = groups[index];
+                  return ListItem(
+                    groupName: group.name,
+                    avatarPath: group.avatarPath,
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => GroupInfoPage(group: group),
+                        ),
+                      );
+                      if (!mounted) return;
+                      await Provider.of<GroupProvider>(
+                        context,
+                        listen: false,
+                      ).loadGroups();
+                    },
+                  );
+                },
+              ),
       bottomNavigationBar: BottomNavigationBar(
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.money),
-            label: 'Tra cứu nợ',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Trang chủ',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.money), label: 'Tra cứu nợ'),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Trang chủ'),
           BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Thanh toán',
@@ -177,7 +242,7 @@ class _HomeState extends State<Home> {
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: Colors.blue,
-        onTap: _onItemTapped,
+        onTap: onItemTapped,
       ),
     );
   }

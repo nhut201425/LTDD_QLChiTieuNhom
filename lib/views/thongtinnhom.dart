@@ -14,6 +14,7 @@ import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/database/nhom_db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
 
 class Member {
   final String name;
@@ -133,7 +134,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
-  // Hàm hiển thị dialog thêm thành viê
+  // Hàm hiển thị dialog thêm thành viên
   void _showAddMemberDialog() async {
     final allUsers = await nguoiDungDB.getNguoiDungs();
     final chiTietList = await chiTietNhomDB.getThanhVienByNhom(
@@ -234,6 +235,44 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
+  // Hàm hiển thị dialog xác nhận xoá nhóm
+  void _confirmDeleteGroup() {
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Xác nhận xoá nhóm'),
+            content: const Text('Bạn có chắc chắn muốn xoá nhóm này không?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Huỷ'),
+              ),
+              TextButton(
+                onPressed: () async {
+                  // Gọi hàm xoá từ Provider thay vì DB trực tiếp
+                  await Provider.of<GroupProvider>(
+                    context,
+                    listen: false,
+                  ).deleteGroup(widget.group.id!);
+
+                  if (context.mounted) Navigator.pop(context); // đóng dialog
+                  if (context.mounted)
+                    Navigator.pop(context); // quay lại trang Home
+
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Nhóm đã được xoá')),
+                    );
+                  }
+                },
+                child: const Text('Xoá nhóm'),
+              ),
+            ],
+          ),
+    );
+  }
+
   // Xử lý chuyển tab dưới BottomNavigationBar
   void _onItemTapped(int index) {
     final _currentUser =
@@ -268,10 +307,38 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
         ),
         actions: [
           if (isAdmin)
-            IconButton(
-              icon: const Icon(Icons.person_add),
-              tooltip: 'Thêm thành viên',
-              onPressed: _showAddMemberDialog,
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.settings),
+              onSelected: (value) {
+                if (value == 'add') {
+                  _showAddMemberDialog();
+                } else if (value == 'delete_group') {
+                  _confirmDeleteGroup();
+                }
+              },
+              itemBuilder:
+                  (context) => [
+                    PopupMenuItem(
+                      value: 'add',
+                      child: Row(
+                        children: const [
+                          Icon(Icons.person_add, color: Colors.black54),
+                          SizedBox(width: 8),
+                          Text('Thêm thành viên'),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete_group',
+                      child: Row(
+                        children: const [
+                          Icon(Icons.delete, color: Colors.redAccent),
+                          SizedBox(width: 8),
+                          Text('Xoá nhóm'),
+                        ],
+                      ),
+                    ),
+                  ],
             ),
         ],
       ),
