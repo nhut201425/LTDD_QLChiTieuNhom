@@ -121,12 +121,30 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               ListTile(
                 leading: const Icon(Icons.person),
                 title: const Text('Thông tin cá nhân'),
-                onTap: () {
+                onTap: () async {
                   Navigator.pop(context);
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => ProfileScreen()),
+                  // Lấy thông tin người dùng từ tên thành viên
+                  final allUsers = await nguoiDungDB.getNguoiDungs();
+                  final user = allUsers.firstWhere(
+                    (u) => u.hoTen == member.name,
+                    orElse:
+                        () => NguoiDung(
+                          id: -1,
+                          hoTen: '',
+                          email: '',
+                          matKhau: '',
+                          soTaiKhoan: '',
+                          nganHang: '',
+                        ),
                   );
+                  if (user.id != -1) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ProfileScreen(nguoiDung: user),
+                      ),
+                    );
+                  }
                 },
               ),
             ],
@@ -273,6 +291,103 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
+  void _showRemoveMemberDialog() async {
+    final currentUser =
+        Provider.of<UserProvider>(context, listen: false).currentUser;
+
+    // Lọc danh sách thành viên khác admin hiện tại
+    final removableMembers =
+        members
+            .where(
+              (member) =>
+                  !(member.name == currentUser?.hoTen &&
+                      member.role == 'Quản trị'),
+            )
+            .toList();
+
+    if (removableMembers.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không có thành viên nào để xoá')),
+      );
+      return;
+    }
+
+    Member? selectedMember;
+
+    showDialog(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            title: const Text('Xoá thành viên'),
+            content: StatefulBuilder(
+              builder: (context, setState) {
+                return DropdownButtonFormField<Member>(
+                  value: selectedMember,
+                  items:
+                      removableMembers.map((member) {
+                        return DropdownMenuItem<Member>(
+                          value: member,
+                          child: Text(member.name),
+                        );
+                      }).toList(),
+                  onChanged: (member) {
+                    setState(() {
+                      selectedMember = member;
+                    });
+                  },
+                  decoration: const InputDecoration(
+                    labelText: 'Chọn thành viên',
+                    border: OutlineInputBorder(),
+                  ),
+                );
+              },
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Huỷ'),
+              ),
+              TextButton(
+                onPressed: () async {
+                  if (selectedMember != null) {
+                    // Lấy user cần xoá từ DB theo tên
+                    final allUsers = await nguoiDungDB.getNguoiDungs();
+                    final userToRemove = allUsers.firstWhere(
+                      (u) => u.hoTen == selectedMember!.name,
+                      orElse:
+                          () => NguoiDung(
+                            id: -1,
+                            hoTen: '',
+                            email: '',
+                            matKhau: '',
+                            soTaiKhoan: '',
+                            nganHang: '',
+                          ),
+                    );
+
+                    if (userToRemove.id != -1) {
+                      await chiTietNhomDB.deleteThanhVien(
+                        userToRemove.id!,
+                        widget.group.id!,
+                      );
+                      await loadMembersAndRole();
+
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Đã xoá ${selectedMember!.name}'),
+                        ),
+                      );
+                    }
+                  }
+                },
+                child: const Text('Xoá'),
+              ),
+            ],
+          ),
+    );
+  }
+
   // Xử lý chuyển tab dưới BottomNavigationBar
   void _onItemTapped(int index) {
     final _currentUser =
@@ -312,6 +427,8 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               onSelected: (value) {
                 if (value == 'add') {
                   _showAddMemberDialog();
+                } else if (value == 'remove_member') {
+                  _showRemoveMemberDialog();
                 } else if (value == 'delete_group') {
                   _confirmDeleteGroup();
                 }
@@ -325,6 +442,16 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                           Icon(Icons.person_add, color: Colors.black54),
                           SizedBox(width: 8),
                           Text('Thêm thành viên'),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'remove_member',
+                      child: Row(
+                        children: const [
+                          Icon(Icons.person_remove, color: Colors.redAccent),
+                          SizedBox(width: 8),
+                          Text('Xoá thành viên'),
                         ],
                       ),
                     ),
