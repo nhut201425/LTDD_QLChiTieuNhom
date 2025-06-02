@@ -97,4 +97,9 @@ class NhomDBHelper {
 
     return result.map((e) => Groups.fromMap(e)).toList();
   }
+  Future<List<Groups>> getAllNhom() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('Groups');
+    return maps.map((e) => Groups.fromMap(e)).toList();
+  }
 }
