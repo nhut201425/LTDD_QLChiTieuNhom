@@ -21,16 +21,17 @@ void main() async {
   );
 }
 
-class RunApp extends StatelessWidget{
-  const RunApp ({super.key});
+class RunApp extends StatelessWidget {
+  const RunApp({super.key});
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
     return MaterialApp(
       title: 'App',
       debugShowCheckedModeBanner: false,
       //home: MarkPaymentScreen(),
       home: Login(),
+      routes: {'/login': (context) => Login()},
     );
   }
 }
