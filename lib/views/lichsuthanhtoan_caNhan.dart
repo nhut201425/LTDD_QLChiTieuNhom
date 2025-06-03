@@ -49,9 +49,6 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // ignore: unused_local_variable
-    final dateFormat = DateFormat('yyyy-MM-dd');
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Lịch sử khoản nợ'),
@@ -93,7 +90,23 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                       ),
                     ],
                   ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                  trailing: debt.trangThai.toLowerCase().contains('chưa')
+    ? ElevatedButton(
+        onPressed: () {
+          final currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
+          if (currentUser != null) {
+             Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => PaymentScreen(nguoiDung: currentUser,selectedDebt: debt, ),
+          ),
+        );
+          }
+        },
+        child: const Text('Thanh toán'),
+      )
+    : const Icon(Icons.check_circle, color: Colors.green),
+
                 ),
               );
             },
