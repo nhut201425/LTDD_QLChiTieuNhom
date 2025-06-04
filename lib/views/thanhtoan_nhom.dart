@@ -20,52 +20,12 @@ import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
 
-// void main() async {
-//   WidgetsFlutterBinding.ensureInitialized();
-
-//   NguoiDung tester = NguoiDung(
-//     hoTen: "User Test",
-//     email: "test@example.com",
-//     matKhau: "123456",
-//     soTaiKhoan: "123456789",
-//     nganHang: "MB Bank",
-//     avatar: "",
-//   );
-
-//   int? kt = await NguoiDungDBHelper().layIdNguoiDungTheoTen(tester.hoTen);
-//   if (kt == null) {
-//     kt = await NguoiDungDBHelper().insertNguoiDung(tester);
-//   }
-
-//   UserProvider userProvider = UserProvider();
-//   NguoiDung? currentUser = await NguoiDungDBHelper().getNguoiDungById(kt);
-//   userProvider.setUser(currentUser!);
-
-//   runApp(
-//     ChangeNotifierProvider(
-//       create: (_) => userProvider,
-//       child: PaymentPageScreen(),
-//     ),
-//   );
-// }
-
 class MemberPayment {
   final NguoiDung user;
   double factor;
 
   MemberPayment({required this.user, this.factor = 1});
 }
-
-// class PaymentPageScreen extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       title: 'Quản Lý Chi Tiêu Nhóm',
-//       debugShowCheckedModeBanner: false,
-//       home: PaymentPage(),
-//     );
-//   }
-// }
 
 class PaymentPage extends StatefulWidget {
   final Groups selectedGroup;
@@ -78,6 +38,7 @@ class PaymentPage extends StatefulWidget {
 
 
 class _PaymentPageState extends State<PaymentPage> {
+  
   final NguoiDungDBHelper userDB = NguoiDungDBHelper();
   final NhomDBHelper groupDB = NhomDBHelper();
   final ChiTietNhomDBHelper detailDB = ChiTietNhomDBHelper();

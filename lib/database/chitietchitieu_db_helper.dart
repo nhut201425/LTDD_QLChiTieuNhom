@@ -60,8 +60,9 @@ class ChiTietChiTieuDBHelper {
   }
 
   Future<List<Debt>> getKhoanNoCuaNguoiDung(int userId) async {
-  final db = await database;
-  final result = await db.rawQuery('''
+    final db = await database;
+    final result = await db.rawQuery(
+      '''
     SELECT 
       ctt.ID_ChiTieu,
       ctt.U_ID,
@@ -72,24 +73,31 @@ class ChiTietChiTieuDBHelper {
     FROM ChiTietChiTieu ctt
     JOIN ChiTieu ct ON ct.ID_ChiTieu = ctt.ID_ChiTieu
     WHERE ctt.U_ID = ?
-  ''', [userId]);
+  ''',
+      [userId],
+    );
 
-  return result.map((row) => Debt.fromMap(row)).toList();
+    return result.map((row) => Debt.fromMap(row)).toList();
   }
-  Future<void> updateTrangThai(int userId, int chiTieuId, String trangThai) async {
-  final db = await database;
-  await db.update(
-    'ChiTietChiTieu',
-    {'trangThai': trangThai},
-    where: 'U_ID = ? AND ID_ChiTieu = ?',
-    whereArgs: [userId, chiTieuId],
-  );
 
-
+  Future<void> updateTrangThai(
+    int userId,
+    int chiTieuId,
+    String trangThai,
+  ) async {
+    final db = await database;
+    await db.update(
+      'ChiTietChiTieu',
+      {'trangThai': trangThai},
+      where: 'U_ID = ? AND ID_ChiTieu = ?',
+      whereArgs: [userId, chiTieuId],
+    );
   }
+
   Future<List<Debt>> getDebtsByChiTieuId(int idChiTieu) async {
-  final db = await database;
-  final result = await db.rawQuery('''
+    final db = await database;
+    final result = await db.rawQuery(
+      '''
     SELECT 
       ctt.ID_ChiTieu,
       ctt.U_ID,
@@ -100,12 +108,14 @@ class ChiTietChiTieuDBHelper {
     FROM ChiTietChiTieu ctt
     JOIN ChiTieu ct ON ct.ID_ChiTieu = ctt.ID_ChiTieu
     WHERE ctt.ID_ChiTieu = ?
-  ''', [idChiTieu]);
+  ''',
+      [idChiTieu],
+    );
 
-  return result.map((row) => Debt.fromMap(row)).toList();
+    return result.map((row) => Debt.fromMap(row)).toList();
   }
 
-   //  Thêm hàm lấy tất cả chi tiết chi tiêu
+  //  Thêm hàm lấy tất cả chi tiết chi tiêu
   Future<List<ChiTietChiTieu>> getAllChiTiet() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('ChiTietChiTieu');
@@ -122,5 +132,16 @@ class ChiTietChiTieuDBHelper {
       whereArgs: [ct.idChiTieu, ct.uId],
     );
   }
-  }
 
+  Future<List<ChiTietChiTieu>> getChiTietByUserId(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query(
+      'ChiTietChiTieu',
+      where: 'U_ID = ?',
+      whereArgs: [id],
+    );
+    return await List.generate(maps.length, (i) {
+      return ChiTietChiTieu.fromMap(maps[i]);
+    });
+  }
+}
