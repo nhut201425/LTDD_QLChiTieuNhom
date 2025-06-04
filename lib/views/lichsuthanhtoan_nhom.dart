@@ -1,65 +1,25 @@
-import 'package:app_ql_chi_tieu_nhom/models/chitietchitieu.dart';
-import 'package:app_ql_chi_tieu_nhom/models/chitieu.dart';
-import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
+import 'package:app_ql_chi_tieu_nhom/database/db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/mark_payment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import '../database/chitieu_db_helper.dart';
-import '../database/chitietchitieu_db_helper.dart';
-import '../database/nguoidung_db_helper.dart';
 
 class PaymentHistoryPageScreen extends StatefulWidget {
-  const PaymentHistoryPageScreen({Key? key}) : super(key: key);
+  final Groups selectedGroup;
+  const PaymentHistoryPageScreen({super.key, required this.selectedGroup});
   @override
   _PaymentHistoryPageState createState() => _PaymentHistoryPageState();
 }
 
 class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
-  //NguoiDung? currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
-
-  List<ChiTieu> chiTieuNguoiDungs = [];
-  late Future<List<ChiTietChiTieu>> chiTietChiTieu;
-
-  List<Map<String, dynamic>> transactionRecords = [];
-
-  Future<void> loadData() async {
-    NguoiDung? currentUser =
-        Provider.of<UserProvider>(context, listen: false).currentUser;
-
-    List<ChiTietChiTieu> chiTietChiTieu = await ChiTietChiTieuDBHelper()
-        .getChiTietByUserId(currentUser!.id!);
-
-    List<ChiTieu> chiTieu = [];
-
-    for (var chitiet in chiTietChiTieu) {
-      ChiTieu? ct = await ChiTieuDBHelper().getChiTieuById(chitiet.idChiTieu);
-      if (ct == null) continue;
-      chiTieu.add(ct);
-    }
-
-    setState(() {
-      chiTieuNguoiDungs = chiTieu;
-    });
-  }
-
-  final NumberFormat currencyFormat = NumberFormat.currency(
-    locale: 'vi_VN',
-    symbol: '',
-    decimalDigits: 0,
-  );
-
-  String formatCurrency(double value) => "${currencyFormat.format(value)} VNĐ";
-
-  String formatDate(DateTime date) =>
-      DateFormat('dd/MM/yyyy HH:mm').format(date);
+  late Future<List<LSThanhToanNguoiDung>> ls;
 
   @override
   void initState() {
     super.initState();
-    loadData();
-    //chiTietChiTieu = ChiTietChiTieuDBHelper().getAllChiTiet();
+    ls = DatabaseHelper().getLSThanhToanNhomByID(widget.selectedGroup.id!);
   }
 
   @override
@@ -69,52 +29,91 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
       body: Column(
         children: [
           Expanded(
-            child: ListView.builder(
-              itemCount: chiTieuNguoiDungs.length,
-              itemBuilder: (context, index) {
-                final chiTieu = chiTieuNguoiDungs[index];
-                final tien = NumberFormat.currency(
-                  locale: 'vi_VN',
-                  symbol: '₫',
-                ).format(chiTieu.soTien);
+            child: FutureBuilder(
+              future: ls,
+              builder: (context, snapshot) {
+                return ListView.builder(
+                  itemCount: snapshot.data!.length,
+                  itemBuilder: (context, index) {
+                    final chitieu = snapshot.data![index];
+                    final tien = NumberFormat.currency(
+                      locale: 'vi_VN',
+                      symbol: '₫',
+                    ).format(chitieu.soTien);
 
-                final ngay = DateFormat(
-                  'dd/MM/yyyy',
-                ).format(DateTime.parse(chiTieu.ngayChi));
+                    final ngay = DateFormat(
+                      'dd/MM/yyyy',
+                    ).format(DateTime.parse(chitieu.ngayTaoChiTieu));
 
-                //   return FutureBuilder(
-                //     future: chiTietChiTieu,
-                //     builder: (context, snapshot) {
-                //      return DropdownButton(items: [], onChanged: (value) {});
-                //     },
-                //   );
-                return Card(
-                  //margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 3,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.green.shade100,
-                      child: Icon(Icons.payment, color: Colors.green),
-                    ),
-                    title: Text(
-                      chiTieu.moTa,
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text("Ngày: $ngay"),
-                    trailing: Text(
-                      tien,
-                      style: TextStyle(
-                        color: Colors.redAccent,
-                        fontWeight: FontWeight.bold,
+                    return Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ),
-                    onTap: () {
-                      // Mở chi tiết hoặc chỉnh sửa chi tiêu
-                    },
-                  ),
+                      elevation: 3,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.green.shade100,
+                          child: Icon(Icons.payment, color: Colors.green),
+                        ),
+                        title: Text(
+                          '$ngay',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [Text('Mô tả: ${chitieu.moTa}')],
+                        ),
+                        trailing: Text(
+                          tien,
+                          style: TextStyle(
+                            color: Colors.redAccent,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        onTap: () async {
+                          try {
+                            final chiTietList = await DatabaseHelper()
+                                .getChiTietThanhToanByID(chitieu.maCT);
+
+                            // Hiển thị Dialog
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  title: Text("Chi tiết thanh toán"),
+                                  content: SizedBox(
+                                    height: 200,
+                                    child: ListView.builder(
+                                      itemCount: chiTietList.length,
+                                      itemBuilder: (context, index) {
+                                        final item = chiTietList[index];
+                                        return Text(
+                                          'tên: ${item.ten} -  hệ số: ${item.heSo} - số tiền: ${item.soTien.toStringAsFixed(2)}',
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: Text("Đóng"),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          } catch (e) {
+                            print("Lỗi khi lấy dữ liệu: $e");
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Đã xảy ra lỗi khi lấy dữ liệu."),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -165,6 +164,55 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
               .map((e) => DropdownMenuItem(value: e, child: Text(e)))
               .toList(),
       onChanged: onChanged,
+    );
+  }
+}
+
+class LSThanhToanNguoiDung {
+  int maNhom;
+  int maCT;
+  String tenNhom;
+  String ngayTaoChiTieu;
+  double soTien;
+  String moTa;
+
+  LSThanhToanNguoiDung({
+    required this.maNhom,
+    required this.maCT,
+    required this.tenNhom,
+    required this.ngayTaoChiTieu,
+    required this.soTien,
+    required this.moTa,
+  });
+
+  factory LSThanhToanNguoiDung.fromMap(Map<String, dynamic> map) {
+    return LSThanhToanNguoiDung(
+      maNhom: map['MaNhom'],
+      maCT: map['MaCT'],
+      tenNhom: map['TenNhom'],
+      ngayTaoChiTieu: map['NgayTaoChiTieu'],
+      soTien: map['SoTien'],
+      moTa: map['MoTa'],
+    );
+  }
+}
+
+class ChiTietThanhToan {
+  String ten;
+  double heSo;
+  double soTien;
+
+  ChiTietThanhToan({
+    required this.ten,
+    required this.heSo,
+    required this.soTien,
+  });
+
+  factory ChiTietThanhToan.fromMap(Map<String, dynamic> map) {
+    return ChiTietThanhToan(
+      ten: map['ten'] ?? 'tên bị null',
+      heSo: map['heSo'],
+      soTien: double.parse(map['soTien'].toString()),
     );
   }
 }

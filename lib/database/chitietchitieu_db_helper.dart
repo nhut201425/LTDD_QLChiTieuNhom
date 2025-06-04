@@ -30,6 +30,12 @@ class ChiTietChiTieuDBHelper {
     return maps.map((e) => ChiTietChiTieu.fromMap(e)).toList();
   }
 
+  Future<List<ChiTietChiTieu>> getChiTietByChiTieus() async {
+    final db = await database;
+    final maps = await db.query('ChiTietChiTieu');
+    return maps.map((e) => ChiTietChiTieu.fromMap(e)).toList();
+  }
+
   Future<int> deleteChiTiet(int idChiTieu, int uId) async {
     final db = await database;
     return await db.delete(
