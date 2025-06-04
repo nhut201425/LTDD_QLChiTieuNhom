@@ -62,12 +62,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
             IconButton(
               icon: const Icon(Icons.logout),
               tooltip: 'Đăng xuất',
-              onPressed: () {
-                // Xóa user và chuyển về màn hình đăng nhập
-                Provider.of<UserProvider>(context, listen: false).logout();
-                Navigator.of(
-                  context,
-                ).pushNamedAndRemoveUntil('/login', (route) => false);
+              onPressed: () async {
+                final shouldLogout = await showDialog<bool>(
+                  context: context,
+                  builder:
+                      (context) => AlertDialog(
+                        title: const Text('Xác nhận'),
+                        content: const Text('Bạn có chắc muốn đăng xuất?'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(false),
+                            child: const Text('Hủy'),
+                          ),
+                          ElevatedButton(
+                            onPressed: () => Navigator.of(context).pop(true),
+                            child: const Text('Đăng xuất'),
+                          ),
+                        ],
+                      ),
+                );
+
+                if (shouldLogout == true) {
+                  // Xóa người dùng khỏi provider
+                  Provider.of<UserProvider>(context, listen: false).logout();
+
+                  // Điều hướng về màn hình đăng nhập
+                  Navigator.of(
+                    context,
+                  ).pushNamedAndRemoveUntil('/login', (route) => false);
+                }
               },
             ),
         ],

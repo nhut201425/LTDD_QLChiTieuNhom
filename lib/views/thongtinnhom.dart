@@ -269,10 +269,15 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               TextButton(
                 onPressed: () async {
                   // Gọi hàm xoá từ Provider thay vì DB trực tiếp
+                  final currentUser =
+                      Provider.of<UserProvider>(
+                        context,
+                        listen: false,
+                      ).currentUser;
                   await Provider.of<GroupProvider>(
                     context,
                     listen: false,
-                  ).deleteGroup(widget.group.id!);
+                  ).deleteGroup(widget.group.id!, userId: currentUser!.id!);
 
                   if (context.mounted) Navigator.pop(context); // đóng dialog
                   if (context.mounted)

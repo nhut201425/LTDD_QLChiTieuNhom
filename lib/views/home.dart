@@ -128,7 +128,14 @@ class _HomeState extends State<Home> {
     super.initState();
     Future.microtask(() async {
       if (mounted) {
-        await Provider.of<GroupProvider>(context, listen: false).loadGroups();
+        final userProvider = Provider.of<UserProvider>(context, listen: false);
+        final userId = userProvider.currentUser?.id;
+        if (userId != null) {
+          await Provider.of<GroupProvider>(
+            context,
+            listen: false,
+          ).loadGroups(userId: userId);
+        }
       }
     });
   }
@@ -223,10 +230,17 @@ class _HomeState extends State<Home> {
                         ),
                       );
                       if (!mounted) return;
-                      await Provider.of<GroupProvider>(
+                      final userProvider = Provider.of<UserProvider>(
                         context,
                         listen: false,
-                      ).loadGroups();
+                      );
+                      final userId = userProvider.currentUser?.id;
+                      if (userId != null) {
+                        await Provider.of<GroupProvider>(
+                          context,
+                          listen: false,
+                        ).loadGroups(userId: userId);
+                      }
                     },
                   );
                 },
