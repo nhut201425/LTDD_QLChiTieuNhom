@@ -3,35 +3,44 @@ import 'package:app_ql_chi_tieu_nhom/views/dangnhap.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // Cần cho async trước runApp()
 
   final userProvider = UserProvider();
   await userProvider.loadUsersFromPrefs();
+  // Ví dụ: giả sử bạn đã lưu id người dùng vào SharedPreferences
+  final prefs = await SharedPreferences.getInstance();
+  final int? userId = prefs.getInt('userId');
 
+  if (userId != null) {
+    await userProvider.loadUserById(userId);
+  }
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider<UserProvider>.value(value: userProvider),
         ChangeNotifierProvider(create: (_) => GroupProvider()),
+        ChangeNotifierProvider(create: (_) => userProvider,),
       ],
       child: const RunApp(),
     ),
   );
 }
 
-class RunApp extends StatelessWidget {
-  const RunApp({super.key});
+class RunApp extends StatelessWidget{
+  const RunApp ({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context){
     return MaterialApp(
       title: 'App',
       debugShowCheckedModeBanner: false,
       //home: MarkPaymentScreen(),
       home: Login(),
-      routes: {'/login': (context) => Login()},
     );
   }
 }

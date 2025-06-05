@@ -189,7 +189,7 @@ class _HomeState extends State<Home> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const ProfileScreen(nguoiDung: null),
+                    builder: (context) => const ProfileScreen(),
                   ),
                 );
               },
