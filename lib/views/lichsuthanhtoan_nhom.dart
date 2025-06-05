@@ -22,6 +22,7 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
     ls = DatabaseHelper().getLSThanhToanNhomByID(widget.selectedGroup.id!);
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -32,6 +33,15 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
             child: FutureBuilder(
               future: ls,
               builder: (context, snapshot) {
+
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('Lỗi: ${snapshot.error}'));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return Center(child: Text('Không có dữ liệu'));
+                }
+
                 return ListView.builder(
                   itemCount: snapshot.data!.length,
                   itemBuilder: (context, index) {
