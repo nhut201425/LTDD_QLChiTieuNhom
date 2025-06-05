@@ -52,4 +52,19 @@ class ChiTieuDBHelper {
   });
 }
 
+  Future<ChiTieu?> getChiTieuById(int id) async {
+    final db = await database;
+
+    final maps = await db.query(
+      'ChiTieu',
+      where: 'ID_ChiTieu = ?',
+      whereArgs: [id],
+    );
+
+    if (maps.isNotEmpty) {
+      return ChiTieu.fromMap(maps.first);
+    } else {
+      return null;
+    }
+  }
 }
