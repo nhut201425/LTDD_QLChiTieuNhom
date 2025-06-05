@@ -399,11 +399,10 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
         Provider.of<UserProvider>(context, listen: false).currentUser;
 
     if (index == 0) {
-      //TODO cần sửa lại
-      // Navigator.push(
-      //   context,
-      //   MaterialPageRoute(builder: (_) => const PaymentHistoryPageScreen()),
-      // );
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PaymentHistoryPageScreen()),
+      );
     } else if (index == 1) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const Home()));
     } else if (index == 2) {
@@ -672,10 +671,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder:
-                              (_) => PaymentHistoryPageScreen(
-                                selectedGroup: group,
-                              ),
+                          builder: (_) => PaymentHistoryPageScreen(),
                           //builder: (_) => GroupPaymentsScreen(),
                         ),
                       );
@@ -696,7 +692,8 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => PaymentPage(nhom: group),
+                          builder:
+                              (context) => PaymentPage(selectedGroup: group),
                         ),
                       );
                     },
