@@ -115,6 +115,4 @@ class NhomDBHelper {
       whereArgs: [groupId, userId],
     );
   }
-
-  
 }

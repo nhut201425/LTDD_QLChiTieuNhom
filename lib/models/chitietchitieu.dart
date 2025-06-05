@@ -32,4 +32,9 @@ class ChiTietChiTieu {
       'TrangThai': trangThai,
     };
   }
+
+  @override
+  String toString() {
+    return 'ChiTietChiTieu(ID_ChiTieu: $idChiTieu, U_ID: $uId, HeSo: $heSoThanhToan, SoTienPhaiTra: $soTienPhaiTra, TrangThai: $trangThai)';
+  }
 }
