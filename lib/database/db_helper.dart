@@ -1,6 +1,7 @@
 import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -79,11 +80,6 @@ class DatabaseHelper {
       },
     );
   }
-  
-
-
-
-
 
   // Thêm group
   Future<int> insertGroup(Groups group) async {
@@ -148,5 +144,43 @@ class DatabaseHelper {
     );
   }
 
-  
+  Future<List<LSThanhToanNguoiDung>> getLSThanhToanNhomByID(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.rawQuery(
+      '''
+    SELECT 
+    gr.id AS MaNhom,
+    ct.ID_ChiTieu AS MaCT,
+    gr.name AS TenNhom,
+    ct.NgayChi AS NgayTaoChiTieu,
+    ct.SoTien AS SoTien,
+    ct.MoTa AS MoTa
+    FROM ChiTieu ct
+    JOIN groups gr
+    ON gr.id = ct.ID_Nhom
+    WHERE gr.id = ?
+  ''',
+      [id],
+    );
+    return maps.map((e) => LSThanhToanNguoiDung.fromMap(e)).toList();
+  }
+
+  Future<List<ChiTietThanhToan>> getChiTietThanhToanByID(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.rawQuery(
+      '''
+    SELECT 
+    ng.HoTen AS ten,
+    ctt.heSoThanhToan AS heSo,
+    ctt.SoTienPhaiTra AS soTien
+    FROM ChiTietChiTieu ctt
+    JOIN NguoiDung ng
+    ON ng.id = ctt.U_ID
+    WHERE ctt.ID_ChiTieu = ?
+  ''',
+      [id],
+    );
+
+    return maps.map((e) => ChiTietThanhToan.fromMap(e)).toList();
+  }
 }
