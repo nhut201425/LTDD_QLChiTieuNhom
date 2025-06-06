@@ -95,39 +95,105 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
     }).toList();
   }
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Lịch sử thanh toán')),
       body: Column(
-      children: [
-        buildFilters(),
-        const Divider(),
-        Expanded(
-          child: ListView.builder(
-            itemCount: filteredRecords.length,
-            itemBuilder: (context, index) {
-              final record = filteredRecords[index];
-              final status = record['trangThai'] == 1
-                  ? 'Đã thanh toán'
-                  : 'Chưa thanh toán';
+        children: [
+          Expanded(
+            child: FutureBuilder(
+              future: ls,
+              builder: (context, snapshot) {
 
-              return ListTile(
-                title: Text('${record['nguoiTao']} → ${record['nguoiNhan']}'),
-                subtitle: Text(
-                  '${record['moTa']} • ${formatDate(DateTime.parse(record['ngayChi']))}',
-                ),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(formatCurrency(record['soTien'].toDouble())),
-                    Text(
-                      status,
-                      style: TextStyle(
-                        color: record['trangThai'] == 1
-                            ? Colors.green
-                            : Colors.red,
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                } else if (snapshot.hasError) {
+                  return Center(child: Text('Lỗi: ${snapshot.error}'));
+                } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                  return Center(child: Text('Không có dữ liệu'));
+                }
+
+                return ListView.builder(
+                  itemCount: snapshot.data!.length,
+                  itemBuilder: (context, index) {
+                    final chitieu = snapshot.data![index];
+                    final tien = NumberFormat.currency(
+                      locale: 'vi_VN',
+                      symbol: '₫',
+                    ).format(chitieu.soTien);
+
+                    final ngay = DateFormat(
+                      'dd/MM/yyyy',
+                    ).format(DateTime.parse(chitieu.ngayTaoChiTieu));
+
+                    return Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 3,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.green.shade100,
+                          child: Icon(Icons.payment, color: Colors.green),
+                        ),
+                        title: Text(
+                          '$ngay',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [Text('Mô tả: ${chitieu.moTa}')],
+                        ),
+                        trailing: Text(
+                          tien,
+                          style: TextStyle(
+                            color: Colors.redAccent,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        onTap: () async {
+                          try {
+                            final chiTietList = await DatabaseHelper()
+                                .getChiTietThanhToanByID(chitieu.maCT);
+
+                            // Hiển thị Dialog
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return AlertDialog(
+                                  title: Text("Chi tiết thanh toán"),
+                                  content: SizedBox(
+                                    height: 200,
+                                    child: ListView.builder(
+                                      itemCount: chiTietList.length,
+                                      itemBuilder: (context, index) {
+                                        final item = chiTietList[index];
+                                        return Text(
+                                          'tên: ${item.ten} -  hệ số: ${item.heSo} - số tiền: ${item.soTien.toStringAsFixed(2)}',
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: Text("Đóng"),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          } catch (e) {
+                            print("Lỗi khi lấy dữ liệu: $e");
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Đã xảy ra lỗi khi lấy dữ liệu."),
+                              ),
+                            );
+                          }
+                        },
                       ),
                     ),
                   ],
