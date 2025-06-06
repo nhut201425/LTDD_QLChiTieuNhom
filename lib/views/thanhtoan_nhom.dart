@@ -1,4 +1,4 @@
-import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -6,7 +6,6 @@ import 'package:intl/intl.dart';
 // Import các model
 import '../models/nguoidung.dart';
 import '../models/nhom.dart';
-import '../models/chitietnhom.dart';
 import '../models/chitieu.dart';
 import '../models/chitietchitieu.dart';
 
@@ -55,6 +54,7 @@ class _PaymentPageState extends State<PaymentPage> {
   double totalAmount = 0;
   NguoiDung? _selectedPayer;
 
+  // ignore: unused_field
   NguoiDung? _currentUser;
 
   @override
@@ -75,78 +75,77 @@ class _PaymentPageState extends State<PaymentPage> {
   }
 
   Future<void> _calculatePayments() async {
-    totalAmount =
-        double.tryParse(totalAmountController.text.replaceAll('.', '')) ?? 0;
-    if (totalAmount <= 0 || _selectedPayer == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Vui lòng nhập số tiền hợp lệ và chọn người thanh toán",
-          ),
-        ),
-      );
-      return;
-    }
+  totalAmount =
+      double.tryParse(totalAmountController.text.replaceAll('.', '')) ?? 0;
 
-    double totalWeight = _members.fold(0, (sum, m) => sum + m.factor);
-
-    Map<MemberPayment, double> paymentShare = {
-      for (var m in _members)
-        m: totalWeight == 0 ? 0 : totalAmount * m.factor / totalWeight,
-    };
-
-    int chiTieuID = await chiTieuDB.insertChiTieu(
-      ChiTieu(
-        nhomID: widget.selectedGroup.id!,
-        soTien: totalAmount,
-        moTa: moTaController.text.trim(),
-        ngayChi: DateTime.now().toIso8601String(),
-        nguoiThanhToan: _selectedPayer!.id,
+  if (totalAmount <= 0 || _selectedPayer == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Vui lòng nhập số tiền hợp lệ và chọn người thanh toán"),
       ),
     );
-    print(chiTieuID);
-    for (var entry in paymentShare.entries) {
-      await chiTietChiTieuDB.insertChiTiet(
-        ChiTietChiTieu(
-          idChiTieu: chiTieuID,
-          uId: entry.key.user.id!,
-          heSoThanhToan: entry.key.factor,
-          soTienPhaiTra: double.parse(entry.value.toStringAsFixed(2)),
-          trangThai: 'Chưa thanh toán',
-        ),
-      );
-      print('đã thêm ${entry.key.user.id} vào ${chiTieuID}');
-      print(entry.value);
-    }
+    return;
+  }
 
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text("Chi Phí Thanh Toán"),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children:
-                  paymentShare.entries
-                      .map(
-                        (e) => ListTile(
-                          title: Text(e.key.user.hoTen),
-                          subtitle: Text(
-                            "Phần chi trả: ${formatCurrency(e.value)}",
-                          ),
-                        ),
-                      )
-                      .toList(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text("Đóng"),
-              ),
-            ],
-          ),
+  // Tính tổng hệ số của tất cả thành viên (bao gồm cả người thanh toán)
+  double totalWeight = _members.fold(0, (sum, m) => sum + m.factor);
+
+  // Tính phần tiền cho từng người
+  Map<MemberPayment, double> paymentShare = {
+    for (var m in _members)
+      m: totalWeight == 0 ? 0 : totalAmount * m.factor / totalWeight,
+  };
+
+  // Tạo bản ghi chi tiêu
+  int chiTieuID = await chiTieuDB.insertChiTieu(
+    ChiTieu(
+      nhomID: widget.selectedGroup.id!,
+      soTien: totalAmount,
+      moTa: moTaController.text.trim(),
+      ngayChi: DateTime.now().toIso8601String(),
+      nguoiThanhToan: _selectedPayer!.id,
+    ),
+  );
+
+  for (var entry in paymentShare.entries) {
+    // ❌ Không ghi nợ nếu là người thanh toán
+    if (entry.key.user.id == _selectedPayer!.id) continue;
+
+    await chiTietChiTieuDB.insertChiTiet(
+      ChiTietChiTieu(
+        idChiTieu: chiTieuID,
+        uId: entry.key.user.id!,
+        heSoThanhToan: entry.key.factor,
+        soTienPhaiTra: double.parse(entry.value.toStringAsFixed(2)),
+        trangThai: 'Chưa thanh toán',
+      ),
     );
   }
+
+  // Hiển thị thông tin chi trả cho tất cả, bao gồm cả người thanh toán
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text("Chi Phí Thanh Toán"),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: paymentShare.entries.map((e) {
+          return ListTile(
+            title: Text(e.key.user.hoTen),
+            subtitle: Text("Phần chi trả: ${formatCurrency(e.value)}"),
+          );
+        }).toList(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text("Đóng"),
+        ),
+      ],
+    ),
+  );
+}
+
 
   String formatCurrency(double value) {
     return "${currencyFormat.format(value)} VNĐ";

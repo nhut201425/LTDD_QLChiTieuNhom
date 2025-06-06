@@ -1,10 +1,10 @@
 import 'package:app_ql_chi_tieu_nhom/database/db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
-import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+
 import 'package:app_ql_chi_tieu_nhom/views/mark_payment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+
 
 class PaymentHistoryPageScreen extends StatefulWidget {
   final Groups selectedGroup;
