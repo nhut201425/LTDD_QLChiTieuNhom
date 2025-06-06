@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/database/nguoidung_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -50,27 +51,38 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
-  void _saveProfile() {
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
-    final currentUser = userProvider.currentUser;
+  void _saveProfile() async {
+  final userProvider = Provider.of<UserProvider>(context, listen: false);
+  final currentUser = userProvider.currentUser;
 
-    if (currentUser != null) {
-      final updatedUser = currentUser.copyWith(
-        hoTen: _nameController.text,
-        email: _emailController.text,
-        soTaiKhoan: _selectedBank ?? '',
-        nganHang: _bankAccountController.text,
-      );
+  if (currentUser != null) {
+    final updatedUser = currentUser.copyWith(
+      hoTen: _nameController.text,
+      email: _emailController.text,
+      nganHang: _selectedBank ?? '',
+      soTaiKhoan: _bankAccountController.text,
+    );
 
-      userProvider.setUser(updatedUser);
+    // Cập nhật vào database
+    await NguoiDungDBHelper().updateNguoiDung(updatedUser);
+
+    // 🔄 Load lại từ database theo ID để chắc chắn lấy thông tin mới
+    final refreshedUser = await NguoiDungDBHelper().getNguoiDungTheoID(currentUser.id!);
+
+    if (refreshedUser != null) {
+      // Cập nhật Provider
+      userProvider.setUser(refreshedUser);
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Cập nhật thành công')),
       );
 
-      Navigator.pop(context); // Quay lại trang thông tin
+      Navigator.pop(context);
     }
   }
+}
+
+
 
   void _onItemTapped(int index) {
     final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;

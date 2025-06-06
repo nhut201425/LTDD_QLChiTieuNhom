@@ -3,6 +3,9 @@ import 'package:app_ql_chi_tieu_nhom/views/home.dart';
 import 'package:flutter/material.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:app_ql_chi_tieu_nhom/database/nguoidung_db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
 
 class Login extends StatelessWidget {
   const Login({super.key});
@@ -30,49 +33,57 @@ class _LoginPageState extends State<LoginPage> {
   bool _isPasswordVisible = false;
 
   void _onLoginPressed() {
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
+  final userProvider = Provider.of<UserProvider>(context, listen: false);
+  final email = _emailController.text.trim();
+  final password = _passwordController.text;
 
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
-
-    final user = userProvider.getUserByEmail(email);
-
-    if (user == null || user.matKhau != password) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Email hoặc mật khẩu không đúng!')),
-      );
-      return;
-    }
-
-    userProvider.setUser(user); // Gán user đã đăng nhập
-    _showLoginSuccessDialog();
+  if (!_formKey.currentState!.validate()) {
+    return;
   }
 
-  void _showLoginSuccessDialog() {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text('Thành công'),
-            content: Text('Bạn đã đăng nhập thành công!'),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(builder: (context) => Home()),
-                  );
-                },
-                child: Text('OK'),
-              ),
-            ],
-          ),
+  final user = userProvider.getUserByEmail(email);
+
+  if (user == null || user.matKhau != password) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Email hoặc mật khẩu không đúng!')),
     );
+    return;
   }
+
+  userProvider.setUser(user); // Gán user đã đăng nhập
+  _showLoginSuccessDialog(user);
+}
+
+Future<void> _showLoginSuccessDialog(NguoiDung user) async {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text('Thành công'),
+      content: Text('Bạn đã đăng nhập thành công!'),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).pop();
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => Home()),
+            );
+          },
+          child: Text('OK'),
+        ),
+      ],
+    ),
+  );
+
+  // Sau khi đăng nhập thành công
+  SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setInt('userId', user.id!); // lưu lại user id
+
+  // Load từ DB
+  final refreshedUser = await NguoiDungDBHelper().getNguoiDungTheoID(user.id!);
+  Provider.of<UserProvider>(context, listen: false).setUser(refreshedUser!);
+}
+
 
   @override
   Widget build(BuildContext context) {
