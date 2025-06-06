@@ -1,8 +1,7 @@
 import 'package:app_ql_chi_tieu_nhom/database/nhom_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/models/nhom.dart';
-import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
+
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../database/db_helper.dart';
 
 class GroupProvider extends ChangeNotifier {
