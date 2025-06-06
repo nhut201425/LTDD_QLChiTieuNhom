@@ -1,3 +1,4 @@
+import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_nhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +16,7 @@ import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/database/nhom_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
+
 
 class Member {
   final String name;
@@ -393,17 +395,17 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
+
   // Xử lý chuyển tab dưới BottomNavigationBar
   void _onItemTapped(int index) {
     final _currentUser =
         Provider.of<UserProvider>(context, listen: false).currentUser;
 
     if (index == 0) {
-      //TODO: cần sửa lại
-      // Navigator.push(
-      //   context,
-      //   MaterialPageRoute(builder: (_) => const PaymentHistoryPageScreen()),
-      // );
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PaymentHistoryScreen()),
+      );
     } else if (index == 1) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const Home()));
     } else if (index == 2) {

@@ -80,47 +80,6 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        onTap: () async {
-                          try {
-                            final chiTietList = await DatabaseHelper()
-                                .getChiTietThanhToanByID(chitieu.maCT);
-
-                            // Hiển thị Dialog
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                return AlertDialog(
-                                  title: Text("Chi tiết thanh toán"),
-                                  content: SizedBox(
-                                    height: 200,
-                                    child: ListView.builder(
-                                      itemCount: chiTietList.length,
-                                      itemBuilder: (context, index) {
-                                        final item = chiTietList[index];
-                                        return Text(
-                                          'tên: ${item.ten} -  hệ số: ${item.heSo} - số tiền: ${item.soTien.toStringAsFixed(2)}',
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: Text("Đóng"),
-                                    ),
-                                  ],
-                                );
-                              },
-                            );
-                          } catch (e) {
-                            print("Lỗi khi lấy dữ liệu: $e");
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Đã xảy ra lỗi khi lấy dữ liệu."),
-                              ),
-                            );
-                          }
-                        },
                       ),
                     );
                   },
