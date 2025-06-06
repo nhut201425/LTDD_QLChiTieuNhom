@@ -66,15 +66,6 @@ class NguoiDungDBHelper {
     }
     return null;
   }
-  Future<NguoiDung?> getNguoiDungTheoID(int id) async {
-  final db = await database;
-  final result = await db.query('NguoiDung', where: 'id = ?', whereArgs: [id]);
-
-  if (result.isNotEmpty) {
-    return NguoiDung.fromMap(result.first);
-  }
-  return null;
-}
 
   // Xoá toàn bộ người dùng
   Future<int> deleteAllNguoiDung() async {
