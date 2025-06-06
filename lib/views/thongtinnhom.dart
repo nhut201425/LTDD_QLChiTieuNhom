@@ -141,7 +141,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => ProfileScreen(nguoiDung: user),
+                        builder: (_) => ProfileScreen(),
                       ),
                     );
                   }
