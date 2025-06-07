@@ -8,6 +8,8 @@ import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtinnhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:app_ql_chi_tieu_nhom/views/thongbao.dart';
+import 'package:app_ql_chi_tieu_nhom/database/db_helper.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -122,23 +124,44 @@ class ListItem extends StatelessWidget {
 
 class _HomeState extends State<Home> {
   int _selectedIndex = 1;
+  int unreadCount = 0; // Hoặc giá trị thực nếu bạn có.
 
-  @override
-  void initState() {
-    super.initState();
-    Future.microtask(() async {
-      if (mounted) {
-        final userProvider = Provider.of<UserProvider>(context, listen: false);
-        final userId = userProvider.currentUser?.id;
-        if (userId != null) {
-          await Provider.of<GroupProvider>(
-            context,
-            listen: false,
-          ).loadGroups(userId: userId);
-        }
-      }
+  
+
+  int? soNo;
+  void _loadSoNo() async {
+  final user = Provider.of<UserProvider>(context, listen: false).currentUser;
+  if (user != null) {
+    int count = await DatabaseHelper().countKhoanNoCuaNguoiDung(user.id!);
+    setState(() {
+      soNo = count;
+      print("Số nợ: $count");
+
     });
   }
+}
+
+  @override
+  @override
+void initState() {
+  super.initState();
+  _loadSoNo();
+  
+  
+  Future.microtask(() async {
+    if (mounted) {
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
+      final userId = userProvider.currentUser?.id;
+      if (userId != null) {
+        await Provider.of<GroupProvider>(
+          context,
+          listen: false,
+        ).loadGroups(userId: userId);
+      }
+    }
+  });
+}
+
 
   void onItemTapped(int index) {
     final currentUser =
@@ -178,29 +201,75 @@ class _HomeState extends State<Home> {
     final groups = groupProvider.groups;
 
     return Scaffold(
-      appBar: AppBar(
+     appBar: AppBar(
         title: const Text('Nhóm của tôi'),
         backgroundColor: const Color.fromARGB(255, 112, 164, 206),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16.0),
-            child: GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const ProfileScreen(nguoiDung: null),
-                  ),
-                );
-              },
-              child: const CircleAvatar(
-                backgroundImage: AssetImage('image/placeholder.jpg'),
-                radius: 18,
+  // Badge thông báo
+  Padding(
+    padding: const EdgeInsets.only(right: 16.0),
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.notifications),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => NotificationScreen()),
+            );
+          },
+        ),
+        if (soNo != null && soNo! > 0)
+          Positioned(
+            right: 6,
+            top: 6,
+            child: Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: Colors.red,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              constraints: const BoxConstraints(
+                minWidth: 16,
+                minHeight: 16,
+              ),
+              child: Text(
+                '$soNo',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                ),
+                textAlign: TextAlign.center,
               ),
             ),
           ),
-        ],
+      ],
+    ),
+  ),
+
+  // Avatar người dùng
+  Padding(
+    padding: const EdgeInsets.only(right: 16.0),
+    child: GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const ProfileScreen(nguoiDung: null),
+          ),
+        );
+      },
+      child: const CircleAvatar(
+        backgroundImage: AssetImage('image/placeholder.jpg'),
+        radius: 18,
       ),
+    ),
+  ),
+],
+
+        ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(

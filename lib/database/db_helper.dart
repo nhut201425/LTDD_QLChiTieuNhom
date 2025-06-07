@@ -183,4 +183,16 @@ class DatabaseHelper {
 
     return maps.map((e) => ChiTietThanhToan.fromMap(e)).toList();
   }
+
+  Future<int> countKhoanNoCuaNguoiDung(int userId) async {
+  final db = await database;
+  final result = await db.rawQuery(
+    '''
+    SELECT COUNT(*) FROM ChiTietChiTieu
+    WHERE U_ID = ? AND TrangThai = 'Chưa thanh toán'
+    ''',
+    [userId],
+  );
+  return Sqflite.firstIntValue(result) ?? 0;
+}
 }
