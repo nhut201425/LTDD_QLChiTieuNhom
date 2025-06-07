@@ -117,4 +117,13 @@ Future<int?> layIdNguoiDungTheoTen(String username) async {
   // Nếu có kết quả thì trả về id, còn không thì trả null
   return result.isNotEmpty ? result.first['id'] as int : null;
 }
+Future<NguoiDung?> getNguoiDungTheoID(int id) async {
+  final db = await database;
+  final result = await db.query('NguoiDung', where: 'id = ?', whereArgs: [id]);
+
+  if (result.isNotEmpty) {
+    return NguoiDung.fromMap(result.first);
+  }
+  return null;
+}
 }
