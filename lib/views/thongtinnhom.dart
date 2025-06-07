@@ -1,3 +1,4 @@
+import 'package:app_ql_chi_tieu_nhom/database/db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_nhom.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,7 @@ import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/database/nhom_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/nhom_provider.dart';
-
+import 'package:intl/intl.dart';
 
 class Member {
   final String name;
@@ -42,6 +43,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   bool isAdmin = false;
   final NhomDBHelper nhomDBHelper = NhomDBHelper();
   late Groups group;
+  late Future<List<LSThanhToanNguoiDung>> _lichSuThanhToan;
 
   final List<Map<String, dynamic>> paymentHistory = [
     {'title': 'Thanh toán tiền ăn', 'time': '14/05/2025 13:41', 'status': true},
@@ -53,6 +55,9 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     super.initState();
     loadMembersAndRole();
     group = widget.group;
+    _lichSuThanhToan = DatabaseHelper().getLSThanhToanNhomByID(
+      widget.group.id!,
+    );
   }
 
   // Hàm chọn ảnh và cập nhật vào database & giao diện (avatar hoặc ảnh nền nhóm)
@@ -395,7 +400,6 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
-
   // Xử lý chuyển tab dưới BottomNavigationBar
   void _onItemTapped(int index) {
     final _currentUser =
@@ -612,43 +616,64 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                     'Lịch sử thanh toán',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
-                  const SizedBox(height: 10),
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: paymentHistory.length,
-                    itemBuilder: (context, index) {
-                      final payment = paymentHistory[index];
-                      return Card(
-                        margin: const EdgeInsets.symmetric(vertical: 6),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: ListTile(
-                          leading: Icon(
-                            payment['status']
-                                ? Icons.check_circle
-                                : Icons.schedule,
-                            color:
-                                payment['status']
-                                    ? Colors.green
-                                    : Colors.orange,
-                          ),
-                          title: Text(payment['title']),
-                          subtitle: Text('Thời gian: ${payment['time']}'),
-                          trailing: Text(
-                            payment['status']
-                                ? 'Đã thanh toán'
-                                : 'Chưa thanh toán',
-                            style: TextStyle(
-                              color:
-                                  payment['status']
-                                      ? Colors.green
-                                      : Colors.orange,
-                              fontWeight: FontWeight.bold,
+                  const SizedBox(height: 8),
+                  FutureBuilder<List<LSThanhToanNguoiDung>>(
+                    future: _lichSuThanhToan,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return Center(child: CircularProgressIndicator());
+                      } else if (snapshot.hasError) {
+                        return Text('Lỗi: ${snapshot.error}');
+                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return Text('Chưa có lịch sử thanh toán');
+                      }
+
+                      return ListView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: snapshot.data!.length,
+                        itemBuilder: (context, index) {
+                          final chitieu = snapshot.data![index];
+                          final ngay = DateFormat(
+                            'dd/MM/yyyy',
+                          ).format(DateTime.parse(chitieu.ngayTaoChiTieu));
+                          final tien = NumberFormat.currency(
+                            locale: 'vi_VN',
+                            symbol: '₫',
+                          ).format(chitieu.soTien);
+                          final trangThaiText =
+                              chitieu.trangThai == 1
+                                  ? 'Đã thanh toán'
+                                  : 'Chưa thanh toán';
+                          final trangThaiColor =
+                              chitieu.trangThai == 1
+                                  ? Colors.green
+                                  : Colors.orange;
+
+                          return Card(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                          ),
-                        ),
+                            elevation: 2,
+                            child: ListTile(
+                              leading: Icon(
+                                Icons.receipt_long,
+                                color: Colors.blueAccent,
+                              ),
+                              title: Text('$ngay - $tien'),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Mô tả: ${chitieu.moTa}'),
+                                  Text(
+                                    'Trạng thái: $trangThaiText',
+                                    style: TextStyle(color: trangThaiColor),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),

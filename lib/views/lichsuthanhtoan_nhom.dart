@@ -5,7 +5,6 @@ import 'package:app_ql_chi_tieu_nhom/views/mark_payment_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-
 class PaymentHistoryPageScreen extends StatefulWidget {
   final Groups selectedGroup;
   const PaymentHistoryPageScreen({super.key, required this.selectedGroup});
@@ -19,9 +18,8 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
   @override
   void initState() {
     super.initState();
-    ls = DatabaseHelper().getLSThanhToanNhomByID(widget.selectedGroup.id!);
+    ls = DatabaseHelper().getAllLSThanhToanNhomByID(widget.selectedGroup.id!);
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +31,6 @@ class _PaymentHistoryPageState extends State<PaymentHistoryPageScreen> {
             child: FutureBuilder(
               future: ls,
               builder: (context, snapshot) {
-
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(child: CircularProgressIndicator());
                 } else if (snapshot.hasError) {
@@ -144,6 +141,7 @@ class LSThanhToanNguoiDung {
   String ngayTaoChiTieu;
   double soTien;
   String moTa;
+  int trangThai; // ✅ Thêm dòng này
 
   LSThanhToanNguoiDung({
     required this.maNhom,
@@ -152,6 +150,7 @@ class LSThanhToanNguoiDung {
     required this.ngayTaoChiTieu,
     required this.soTien,
     required this.moTa,
+    required this.trangThai, // ✅
   });
 
   factory LSThanhToanNguoiDung.fromMap(Map<String, dynamic> map) {
@@ -162,6 +161,7 @@ class LSThanhToanNguoiDung {
       ngayTaoChiTieu: map['NgayTaoChiTieu'],
       soTien: map['SoTien'],
       moTa: map['MoTa'],
+      trangThai: map['TrangThai'], // ✅
     );
   }
 }
@@ -185,5 +185,3 @@ class ChiTietThanhToan {
     );
   }
 }
-
-
