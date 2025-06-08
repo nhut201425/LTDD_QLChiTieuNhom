@@ -122,5 +122,19 @@ class ChiTietChiTieuDBHelper {
       whereArgs: [ct.idChiTieu, ct.uId],
     );
   }
+  Future<List<Debt>> getDebtNotificationsByUserId(int userId) async {
+  final db = await database;
+
+  final List<Map<String, dynamic>> maps = await db.rawQuery('''
+  SELECT ctct.ID_ChiTieu, ctct.U_ID, ctct.SoTienPhaiTra,
+       ct.MoTa, ct.NgayChi, ctct.TrangThai
+FROM ChiTietChiTieu ctct
+JOIN ChiTieu ct ON ctct.ID_ChiTieu = ct.ID_ChiTieu
+WHERE ctct.U_ID = ?
+''', [userId]);
+
+
+  return maps.map((map) => Debt.fromMap(map)).toList();
+}
   }
 
