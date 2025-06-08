@@ -144,24 +144,62 @@ class DatabaseHelper {
     );
   }
 
+  //hiển thị lịch sử thanh toán gần nhất
   Future<List<LSThanhToanNguoiDung>> getLSThanhToanNhomByID(int id) async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.rawQuery(
       '''
     SELECT 
-    gr.id AS MaNhom,
-    ct.ID_ChiTieu AS MaCT,
-    gr.name AS TenNhom,
-    ct.NgayChi AS NgayTaoChiTieu,
-    ct.SoTien AS SoTien,
-    ct.MoTa AS MoTa
+      gr.id AS MaNhom,
+      ct.ID_ChiTieu AS MaCT,
+      gr.name AS TenNhom,
+      ct.NgayChi AS NgayTaoChiTieu,
+      ct.SoTien AS SoTien,
+      ct.MoTa AS MoTa,
+      CASE
+        WHEN COUNT(*) = SUM(CASE WHEN ctt.TrangThai = 'Đã thanh toán' THEN 1 ELSE 0 END)
+        THEN 1 ELSE 0
+      END AS TrangThai
     FROM ChiTieu ct
-    JOIN groups gr
-    ON gr.id = ct.ID_Nhom
+    JOIN groups gr ON gr.id = ct.ID_Nhom
+    JOIN ChiTietChiTieu ctt ON ctt.ID_ChiTieu = ct.ID_ChiTieu
     WHERE gr.id = ?
-  ''',
+    GROUP BY ct.ID_ChiTieu
+    ORDER BY ct.NgayChi DESC
+    LIMIT 2
+    ''',
       [id],
     );
+
+    return maps.map((e) => LSThanhToanNguoiDung.fromMap(e)).toList();
+  }
+
+  //hiển thị tất cả lịch sử thanh toán
+  Future<List<LSThanhToanNguoiDung>> getAllLSThanhToanNhomByID(int id) async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.rawQuery(
+      '''
+    SELECT 
+      gr.id AS MaNhom,
+      ct.ID_ChiTieu AS MaCT,
+      gr.name AS TenNhom,
+      ct.NgayChi AS NgayTaoChiTieu,
+      ct.SoTien AS SoTien,
+      ct.MoTa AS MoTa,
+      CASE
+        WHEN COUNT(*) = SUM(CASE WHEN ctt.TrangThai = 'Đã thanh toán' THEN 1 ELSE 0 END)
+        THEN 1 ELSE 0
+      END AS TrangThai
+    FROM ChiTieu ct
+    JOIN groups gr ON gr.id = ct.ID_Nhom
+    JOIN ChiTietChiTieu ctt ON ctt.ID_ChiTieu = ct.ID_ChiTieu
+    WHERE gr.id = ?
+    GROUP BY ct.ID_ChiTieu
+    ORDER BY ct.NgayChi DESC
+    ''',
+      [id],
+    );
+
     return maps.map((e) => LSThanhToanNguoiDung.fromMap(e)).toList();
   }
 
