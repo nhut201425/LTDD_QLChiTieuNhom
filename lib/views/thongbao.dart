@@ -19,6 +19,7 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState extends State<NotificationScreen> {
   List<Debt> _notifications = [];
   int _selectedIndex = 2;
+
   @override
   void initState() {
     super.initState();
@@ -29,22 +30,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
 
     if (index == 1) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => const Home()),
-      );
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => const Home()));
     } else if (index == 2 && currentUser != null) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: currentUser)),
-      );
-    }
-    else if (index == 0) {
-      // Tra cứu nợ
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (context) => PaymentHistoryScreen()),
-      );
+      Navigator.push(context, MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: currentUser)));
+    } else if (index == 0) {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => PaymentHistoryScreen()));
     }
 
     setState(() {
@@ -53,23 +43,19 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   void _loadNotifications() async {
-  final user = Provider.of<UserProvider>(context, listen: false).currentUser;
+    final user = Provider.of<UserProvider>(context, listen: false).currentUser;
+    if (user == null || user.id == null) {
+      setState(() {
+        _notifications = [];
+      });
+      return;
+    }
 
-  if (user == null || user.id == null) {
+    final List<Debt> data = await ChiTietChiTieuDBHelper().getDebtNotificationsByUserId(user.id!);
     setState(() {
-      _notifications = [];
+      _notifications = data.where((e) => e.trangThai != 'Đã thanh toán').toList();
     });
-    return;
   }
-
-  final List<Debt> data =
-      await ChiTietChiTieuDBHelper().getDebtNotificationsByUserId(user.id!);
-
-  setState(() {
-    _notifications = data.where((e) => e.trangThai != 'Đã thanh toán').toList();
-  });
-}
-
 
   String _formatDate(String rawDate) {
     try {
@@ -85,31 +71,56 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Thông báo'),
-        backgroundColor: const Color.fromARGB(255, 112, 164, 206),
+        backgroundColor: const Color.fromARGB(255, 100, 162, 230),
       ),
       body: _notifications.isEmpty
-          ? const Center(child: Text('Không có thông báo nào'))
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.notifications_off, size: 80, color: Colors.grey),
+                  const SizedBox(height: 10),
+                  const Text('Không có thông báo nào', style: TextStyle(fontSize: 16, color: Colors.grey)),
+                ],
+              ),
+            )
           : ListView.builder(
               itemCount: _notifications.length,
+              padding: const EdgeInsets.all(12),
               itemBuilder: (context, index) {
                 final item = _notifications[index];
-                return ListTile(
-                  leading: const Icon(Icons.notifications),
-                  title: Text('Bạn nợ ${item.soTienPhaiTra.toStringAsFixed(0)} VNĐ'),
-                  subtitle: Text(
-                      '${item.moTaChiTieu} • Ngày: ${_formatDate(item.ngayChi)}'),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                return Card(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  elevation: 3,
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color.fromARGB(255, 236, 220, 119),
+                      child: Icon(Icons.warning_amber_rounded, color: Colors.white),
+                    ),
+                    title: Text(
+                      'Bạn nợ ${NumberFormat("#,###").format(item.soTienPhaiTra)} VNĐ',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      '${item.moTaChiTieu}\nNgày: ${_formatDate(item.ngayChi)}',
+                      style: const TextStyle(height: 1.4),
+                    ),
+                    isThreeLine: true,
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                  ),
                 );
               },
             ),
-            bottomNavigationBar: BottomNavigationBar(
+      bottomNavigationBar: BottomNavigationBar(
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.money), label: 'Tra cứu nợ'),
           BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Trang chủ'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Thanh toán'),
+          BottomNavigationBarItem(icon: Icon(Icons.payment), label: 'Thanh toán'),
         ],
         currentIndex: _selectedIndex,
         selectedItemColor: Colors.blue,
+        unselectedItemColor: Colors.grey,
         onTap: _onItemTapped,
       ),
     );
