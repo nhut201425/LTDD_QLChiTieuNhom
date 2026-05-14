@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/views/home.dart';
+import 'package:app_ql_chi_tieu_nhom/database/nguoidung_db_helper.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -15,7 +16,6 @@ class EditProfileScreen extends StatefulWidget {
 class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController _nameController;
   late TextEditingController _emailController;
-  late TextEditingController _bankNameController;
   late TextEditingController _bankAccountController;
 
   String? _selectedBank;
@@ -36,7 +36,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final user = Provider.of<UserProvider>(context, listen: false).currentUser;
     _nameController = TextEditingController(text: user?.hoTen ?? '');
     _emailController = TextEditingController(text: user?.email ?? '');
-    _bankNameController = TextEditingController(text: user?.nganHang ?? '');
     _bankAccountController = TextEditingController(text: user?.soTaiKhoan ?? '');
     _selectedBank = user?.nganHang;
   }
@@ -45,12 +44,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _bankNameController.dispose();
     _bankAccountController.dispose();
     super.dispose();
   }
 
-  void _saveProfile() {
+  void _saveProfile() async {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
     final currentUser = userProvider.currentUser;
 
@@ -58,22 +56,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final updatedUser = currentUser.copyWith(
         hoTen: _nameController.text,
         email: _emailController.text,
-        soTaiKhoan: _selectedBank ?? '',
-        nganHang: _bankAccountController.text,
+        nganHang: _selectedBank ?? '',
+        soTaiKhoan: _bankAccountController.text,
       );
 
-      userProvider.setUser(updatedUser);
+      await NguoiDungDBHelper().updateNguoiDung(updatedUser);
+      final refreshedUser = await NguoiDungDBHelper().getNguoiDungTheoID(currentUser.id!);
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cập nhật thành công')),
-      );
-
-      Navigator.pop(context); // Quay lại trang thông tin
+      if (refreshedUser != null) {
+        userProvider.setUser(refreshedUser);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cập nhật thành công')),
+        );
+        Navigator.pop(context);
+      }
     }
   }
 
   void _onItemTapped(int index) {
     final _currentUser = Provider.of<UserProvider>(context, listen: false).currentUser;
+<<<<<<< HEAD
   if (index == 0) {
     Navigator.push(
       context,
@@ -91,74 +93,112 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!),),
     );
   }
+=======
+    if (index == 0) {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()));
+    } else if (index == 1) {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => const Home()));
+    } else if (index == 2) {
+      Navigator.push(context, MaterialPageRoute(builder: (context) => PaymentScreen(nguoiDung: _currentUser!)));
+    }
+>>>>>>> 83330184000dffa4fa979d28eaa9e02413e06887
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sửa thông tin'),
-        backgroundColor: Colors.blue,
+        title: const Text('Chỉnh sửa hồ sơ'),
+        backgroundColor: Colors.indigo,
+        elevation: 0,
       ),
-      body: Padding(
+      body: Container(
+        color: Colors.indigo.shade50,
         padding: const EdgeInsets.all(16.0),
-        child: ListView(
-          children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Họ tên'),
+        child: Card(
+          elevation: 4,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: ListView(
+              children: [
+                const Text(
+                  "Thông tin cá nhân",
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.indigo),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Họ tên',
+                    prefixIcon: Icon(Icons.person),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _emailController,
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: _selectedBank,
+                  decoration: const InputDecoration(
+                    labelText: 'Ngân hàng',
+                    prefixIcon: Icon(Icons.account_balance),
+                    border: OutlineInputBorder(),
+                  ),
+                  items: _banks
+                      .map((bank) => DropdownMenuItem<String>(
+                            value: bank,
+                            child: Text(bank),
+                          ))
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedBank = value;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _bankAccountController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Số tài khoản',
+                    prefixIcon: Icon(Icons.credit_card),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 30),
+                ElevatedButton.icon(
+                  onPressed: _saveProfile,
+                  icon: const Icon(Icons.save),
+                  label: const Text('Lưu thông tin', style: TextStyle(fontSize: 16)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.indigo,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _emailController,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              value: _selectedBank,
-              items: _banks
-                  .map((bank) => DropdownMenuItem<String>(
-                        value: bank,
-                        child: Text(bank),
-                      ))
-                  .toList(),
-              onChanged: (value) {
-                setState(() {
-                  _selectedBank = value;
-                });
-              },
-              decoration: const InputDecoration(labelText: 'Ngân hàng'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _bankAccountController,
-              decoration: const InputDecoration(labelText: 'Số tài khoản'),
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton(
-              onPressed: _saveProfile,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-              ),
-              child: const Text(
-                'Lưu thông tin',
-                style: TextStyle(fontSize: 16),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-      
       bottomNavigationBar: BottomNavigationBar(
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.money), label: "Tra cứu nợ"),
           BottomNavigationBarItem(icon: Icon(Icons.home), label: "Trang chủ"),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: "Thông tin"),
         ],
-        currentIndex: 0, // valid index
-        selectedItemColor: Colors.grey, // visually disables highlight
+        currentIndex: 2,
+        selectedItemColor: Colors.indigo,
         unselectedItemColor: Colors.grey,
         onTap: _onItemTapped,
       ),

@@ -97,9 +97,28 @@ class NhomDBHelper {
 
     return result.map((e) => Groups.fromMap(e)).toList();
   }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83330184000dffa4fa979d28eaa9e02413e06887
   Future<List<Groups>> getAllNhom() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('Groups');
     return maps.map((e) => Groups.fromMap(e)).toList();
   }
+<<<<<<< HEAD
+=======
+
+  Future<void> removeUserFromGroup({
+    required int groupId,
+    required int userId,
+  }) async {
+    final db = await database;
+    await db.delete(
+      'ChiTietNhom',
+      where: 'N_ID = ? AND U_ID = ?',
+      whereArgs: [groupId, userId],
+    );
+  }
+>>>>>>> 83330184000dffa4fa979d28eaa9e02413e06887
 }

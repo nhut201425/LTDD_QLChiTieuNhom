@@ -1,4 +1,3 @@
-import 'package:app_ql_chi_tieu_nhom/views/lichsuthanhtoan_nhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -6,7 +5,6 @@ import 'package:intl/intl.dart';
 // Import các model
 import '../models/nguoidung.dart';
 import '../models/nhom.dart';
-import '../models/chitietnhom.dart';
 import '../models/chitieu.dart';
 import '../models/chitietchitieu.dart';
 
@@ -21,36 +19,6 @@ import 'package:app_ql_chi_tieu_nhom/views/thanhtoan_caNhan.dart';
 import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 
 // Import provider
-import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  NguoiDung tester = NguoiDung(
-    hoTen: "User Test",
-    email: "test@example.com",
-    matKhau: "123456",
-    soTaiKhoan: "123456789",
-    nganHang: "MB Bank",
-    avatar: "",
-  );
-
-  int? kt = await NguoiDungDBHelper().layIdNguoiDungTheoTen(tester.hoTen);
-  if (kt == null) {
-    kt = await NguoiDungDBHelper().insertNguoiDung(tester);
-  }
-
-  UserProvider userProvider = UserProvider();
-  NguoiDung? currentUser = await NguoiDungDBHelper().getNguoiDungById(kt);
-  userProvider.setUser(currentUser!);
-
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => userProvider,
-      child: PaymentPageScreen(),
-    ),
-  );
-}
 
 class MemberPayment {
   final NguoiDung user;
@@ -59,18 +27,9 @@ class MemberPayment {
   MemberPayment({required this.user, this.factor = 1});
 }
 
-class PaymentPageScreen extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Quản Lý Chi Tiêu Nhóm',
-      debugShowCheckedModeBanner: false,
-      home: PaymentPage(),
-    );
-  }
-}
-
 class PaymentPage extends StatefulWidget {
+  final Groups selectedGroup;
+  PaymentPage({super.key, required this.selectedGroup});
   @override
   _PaymentPageState createState() => _PaymentPageState();
 }
@@ -82,8 +41,8 @@ class _PaymentPageState extends State<PaymentPage> {
   final ChiTieuDBHelper chiTieuDB = ChiTieuDBHelper();
   final ChiTietChiTieuDBHelper chiTietChiTieuDB = ChiTietChiTieuDBHelper();
 
-  final TextEditingController totalAmountController = TextEditingController();
-
+  final totalAmountController = TextEditingController();
+  final moTaController = TextEditingController();
   final NumberFormat currencyFormat = NumberFormat.currency(
     locale: 'vi_VN',
     symbol: '',
@@ -94,151 +53,98 @@ class _PaymentPageState extends State<PaymentPage> {
   double totalAmount = 0;
   NguoiDung? _selectedPayer;
 
+  // ignore: unused_field
   NguoiDung? _currentUser;
-  List<Groups> _userGroups = [];
-  Groups? _selectedGroup;
 
   @override
   void initState() {
     super.initState();
-    _initDB();
-    _loadUserAndGroups();
+    load();
   }
 
-  Future<void> _initDB() async {
-    int idNhom = await groupDB.insertGroup(Groups(name: 'Nhóm Du Lịch'));
-    await userDB.insertNguoiDung(
-      NguoiDung(
-        hoTen: "Alice Nguyen",
-        email: "alice@example.com",
-        matKhau: "123456",
-        soTaiKhoan: "1234567890",
-        nganHang: "Vietcombank",
-      ),
-    );
-    await userDB.insertNguoiDung(
-      NguoiDung(
-        hoTen: "Bob Tran",
-        email: "bob@example.com",
-        matKhau: "123456",
-        soTaiKhoan: "9876543210",
-        nganHang: "TPBank",
-      ),
-    );
-
-    await detailDB.insertThanhVien(
-      ChiTietNhom(
-        uID: 1,
-        nID: idNhom,
-        vaiTro: 'Admin',
-        ngayThamGia: DateTime.now(),
-      ),
-    );
-    await detailDB.insertThanhVien(
-      ChiTietNhom(
-        uID: 2,
-        nID: idNhom,
-        vaiTro: 'Member',
-        ngayThamGia: DateTime.now(),
-      ),
-    );
-
-    await _loadMembers();
-  }
-
-  Future<void> _loadUserAndGroups() async {
+  Future<void> load() async {
     _currentUser =
         Provider.of<UserProvider>(context, listen: false).currentUser;
-    if (_currentUser == null) return;
-    _userGroups = await groupDB.getGroupsByUserID(_currentUser!.id!);
-    if (_userGroups.isNotEmpty) {
-      _selectedGroup = _userGroups.first;
-      await _loadMembers();
-    }
-
-    setState(() {});
-  }
-
-  Future<void> _loadMembers() async {
-    if (_selectedGroup == null || _selectedGroup!.id == null) return;
     List<NguoiDung> members = await userDB.getMembersByGroup(
-      _selectedGroup!.id!,
+      widget.selectedGroup.id!,
     );
     setState(() {
       _members = members.map((m) => MemberPayment(user: m)).toList();
     });
   }
 
-  void _calculatePayments() async {
-    totalAmount =
-        double.tryParse(totalAmountController.text.replaceAll('.', '')) ?? 0;
-    if (totalAmount <= 0 || _selectedPayer == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            "Vui lòng nhập số tiền hợp lệ và chọn người thanh toán",
-          ),
-        ),
-      );
-      return;
-    }
+  Future<void> _calculatePayments() async {
+  totalAmount =
+      double.tryParse(totalAmountController.text.replaceAll('.', '')) ?? 0;
 
-    double totalWeight = _members.fold(0, (sum, m) => sum + m.factor);
-    Map<MemberPayment, double> paymentShare = {
-      for (var m in _members)
-        m: totalWeight == 0 ? 0 : totalAmount * m.factor / totalWeight,
-    };
-
-    int chiTieuID = await chiTieuDB.insertChiTieu(
-      ChiTieu(
-        nhomID: _selectedGroup!.id!,
-        soTien: totalAmount,
-        moTa: 'Chi tiêu nhóm',
-        ngayChi: DateTime.now().toIso8601String(),
-        nguoiThanhToan: _selectedPayer!.id,
+  if (totalAmount <= 0 || _selectedPayer == null) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Vui lòng nhập số tiền hợp lệ và chọn người thanh toán"),
       ),
     );
+    return;
+  }
 
-    for (var entry in paymentShare.entries) {
-      await chiTietChiTieuDB.insertChiTiet(
-        ChiTietChiTieu(
-          idChiTieu: chiTieuID,
-          uId: entry.key.user.id!,
-          heSoThanhToan: entry.key.factor,
-          soTienPhaiTra: entry.value,
-          trangThai: 'Chưa thanh toán',
-        ),
-      );
-    }
+  // Tính tổng hệ số của tất cả thành viên (bao gồm cả người thanh toán)
+  double totalWeight = _members.fold(0, (sum, m) => sum + m.factor);
 
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text("Chi Phí Thanh Toán"),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children:
-                  paymentShare.entries
-                      .map(
-                        (e) => ListTile(
-                          title: Text(e.key.user.hoTen),
-                          subtitle: Text(
-                            "Phần chi trả: ${formatCurrency(e.value)}",
-                          ),
-                        ),
-                      )
-                      .toList(),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text("Đóng"),
-              ),
-            ],
-          ),
+  // Tính phần tiền cho từng người
+  Map<MemberPayment, double> paymentShare = {
+    for (var m in _members)
+      m: totalWeight == 0 ? 0 : totalAmount * m.factor / totalWeight,
+  };
+
+  // Tạo bản ghi chi tiêu
+  int chiTieuID = await chiTieuDB.insertChiTieu(
+    ChiTieu(
+      nhomID: widget.selectedGroup.id!,
+      soTien: totalAmount,
+      moTa: moTaController.text.trim(),
+      ngayChi: DateTime.now().toIso8601String(),
+      nguoiThanhToan: _selectedPayer!.id,
+    ),
+  );
+
+  for (var entry in paymentShare.entries) {
+    // ❌ Không ghi nợ nếu là người thanh toán
+    if (entry.key.user.id == _selectedPayer!.id) continue;
+
+    await chiTietChiTieuDB.insertChiTiet(
+      ChiTietChiTieu(
+        idChiTieu: chiTieuID,
+        uId: entry.key.user.id!,
+        heSoThanhToan: entry.key.factor,
+        soTienPhaiTra: double.parse(entry.value.toStringAsFixed(2)),
+        trangThai: 'Chưa thanh toán',
+      ),
     );
   }
+
+  // Hiển thị thông tin chi trả cho tất cả, bao gồm cả người thanh toán
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text("Chi Phí Thanh Toán"),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: paymentShare.entries.map((e) {
+          return ListTile(
+            title: Text(e.key.user.hoTen),
+            subtitle: Text("Phần chi trả: ${formatCurrency(e.value)}"),
+          );
+        }).toList(),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text("Đóng"),
+        ),
+      ],
+    ),
+  );
+}
+
 
   String formatCurrency(double value) {
     return "${currencyFormat.format(value)} VNĐ";
@@ -343,10 +249,11 @@ class _PaymentPageState extends State<PaymentPage> {
         Provider.of<UserProvider>(context, listen: false).currentUser;
 
     if (index == 0) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const PaymentHistoryPageScreen()),
-      );
+      //TODO: cần sửa lại
+      // Navigator.push(
+      //   context,
+      //   MaterialPageRoute(builder: (_) => const PaymentHistoryPageScreen()),
+      // );
     } else if (index == 1) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const Home()));
     } else if (index == 2) {
@@ -385,39 +292,20 @@ class _PaymentPageState extends State<PaymentPage> {
               onChanged: _formatTotalAmount,
               decoration: InputDecoration(
                 labelText: "Tổng số tiền",
-                
+                hintText: "Nhập Tổng số tiền...",
+                border: OutlineInputBorder(),
               ),
             ),
-            SizedBox(height: 15),
-            if (_userGroups.isEmpty)
-              Text(
-                "Người dùng không có nhóm!",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+            SizedBox(height: 10),
+            TextField(
+              controller: moTaController,
+              keyboardType: TextInputType.text,
+              decoration: InputDecoration(
+                labelText: "Mô tả",
+                hintText: "Nhập Mô tả...",
+                border: OutlineInputBorder(),
               ),
-            if (_userGroups.isNotEmpty)
-              Text(
-                "Chọn nhóm",
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-              ),
-            if (_userGroups.isNotEmpty)
-              DropdownButton<Groups>(
-                value: _selectedGroup,
-                isExpanded: true,
-                onChanged: (group) async {
-                  setState(() {
-                    _selectedGroup = group;
-                  });
-                  await _loadMembers();
-                },
-                items:
-                    _userGroups
-                        .map(
-                          (g) =>
-                              DropdownMenuItem(value: g, child: Text(g.name)),
-                        )
-                        .toList(),
-              ),
-
+            ),
             SizedBox(height: 15),
 
             if (_members.isNotEmpty)
@@ -425,58 +313,63 @@ class _PaymentPageState extends State<PaymentPage> {
                 "Chọn người thanh toán",
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
               ),
-            if (_members.isNotEmpty)
-              DropdownButton<NguoiDung>(
-                value: _selectedPayer,
-                hint: Text("Chọn người thanh toán"),
-                isExpanded: true,
-                onChanged: (user) {
-                  setState(() => _selectedPayer = user);
-                },
-                items:
-                    _members
-                        .map(
-                          (m) => DropdownMenuItem(
-                            value: m.user,
-                            child: Text(m.user.hoTen),
-                          ),
-                        )
-                        .toList(),
-              ),
+            DropdownButton<NguoiDung>(
+              value: _selectedPayer,
+              hint: Text("Chọn người thanh toán"),
+              isExpanded: true,
+              onChanged: (user) {
+                setState(() => _selectedPayer = user);
+              },
+              items:
+                  _members
+                      .map(
+                        (m) => DropdownMenuItem(
+                          value: m.user,
+                          child: Text(m.user.hoTen),
+                        ),
+                      )
+                      .toList(),
+            ),
+
             SizedBox(height: 20),
-            if (_members.isNotEmpty)
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _members.where((m) => m.user.id != _selectedPayer?.id).length,
-                  itemBuilder: (context, index) {
-                    final filteredMembers =
-                        _members
-                            .where((m) => m.user.id != _selectedPayer?.id)
-                            .toList();
-                    final member = filteredMembers[index];
-                    return ListTile(
-                      title: Text(member.user.hoTen),
-                      subtitle: Text(
-                        "Hệ số: ${member.factor.toStringAsFixed(1)}",
-                      ),
-                      trailing: IconButton(
-                        icon: Icon(Icons.edit),
-                        onPressed: () async {
-                          double? updatedFactor = await _editPaymentFactor(
-                            member,
-                          );
-                          if (updatedFactor != null) {
-                            setState(() => member.factor = updatedFactor);
-                          }
-                        },
-                      ),
-                    );
-                  },
-                ),
+
+            Expanded(
+              child: ListView.builder(
+                itemCount:
+                    _members
+                        .where((m) => m.user.id != _selectedPayer?.id)
+                        .length,
+                itemBuilder: (context, index) {
+                  final filteredMembers =
+                      _members
+                          .where((m) => m.user.id != _selectedPayer?.id)
+                          .toList();
+                  final member = filteredMembers[index];
+                  return ListTile(
+                    title: Text(member.user.hoTen),
+                    subtitle: Text(
+                      "Hệ số: ${member.factor.toStringAsFixed(1)}",
+                    ),
+                    trailing: IconButton(
+                      icon: Icon(Icons.edit),
+                      onPressed: () async {
+                        double? updatedFactor = await _editPaymentFactor(
+                          member,
+                        );
+                        if (updatedFactor != null) {
+                          setState(() => member.factor = updatedFactor);
+                        }
+                      },
+                    ),
+                  );
+                },
               ),
+            ),
             SizedBox(height: 20),
             ElevatedButton(
-              onPressed: _calculatePayments,
+              onPressed: () async {
+                await _calculatePayments();
+              },
               child: Text("Tính toán và lưu chi tiêu"),
             ),
           ],
@@ -492,7 +385,7 @@ class _PaymentPageState extends State<PaymentPage> {
         selectedItemColor: Colors.grey,
         unselectedItemColor: Colors.grey,
         onTap: _onItemTapped,
-      )
+      ),
     );
   }
 }

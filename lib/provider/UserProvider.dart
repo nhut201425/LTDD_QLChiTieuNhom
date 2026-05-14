@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:app_ql_chi_tieu_nhom/models/nguoidung.dart';
 import 'package:app_ql_chi_tieu_nhom/database/db_helper.dart';
+import 'package:app_ql_chi_tieu_nhom/database/nguoidung_db_helper.dart';
 
 class UserProvider extends ChangeNotifier {
   NguoiDung? _currentUser;
@@ -12,7 +13,7 @@ class UserProvider extends ChangeNotifier {
   List<NguoiDung> get users => _users;
 
   // Đặt user hiện tại
-  void setUser(NguoiDung user) {
+  void setUser(NguoiDung? user) {
     _currentUser = user;
     notifyListeners();
   }
@@ -62,6 +63,13 @@ class UserProvider extends ChangeNotifier {
     List<String>? userJsonList = prefs.getStringList('user_list');
     if (userJsonList != null) {
       _users = userJsonList.map((e) => NguoiDung.fromJson(json.decode(e))).toList();
+      notifyListeners();
+    }
+  }
+  Future<void> loadUserById(int id) async {
+    final user = await NguoiDungDBHelper().getNguoiDungById(id);
+    if (user != null) {
+      _currentUser = user;
       notifyListeners();
     }
   }

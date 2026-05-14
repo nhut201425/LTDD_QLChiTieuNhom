@@ -11,8 +11,11 @@ class ChiTietNhomDBHelper {
 
   Future<int> insertThanhVien(ChiTietNhom tv) async {
     final db = await database;
-    return await db.insert('ChiTietNhom', tv.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace);
+    return await db.insert(
+      'ChiTietNhom',
+      tv.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   Future<List<ChiTietNhom>> getAllThanhVien() async {
@@ -43,5 +46,11 @@ class ChiTietNhomDBHelper {
   Future<int> deleteAllThanhVien() async {
     final db = await database;
     return await db.delete('ChiTietNhom');
+  }
+
+  // Thêm phương thức xóa chi tiết nhóm theo id
+  Future<int> deleteChiTietNhom(int id) async {
+    final db = await database;
+    return await db.delete('ChiTietNhom', where: 'id = ?', whereArgs: [id]);
   }
 }
