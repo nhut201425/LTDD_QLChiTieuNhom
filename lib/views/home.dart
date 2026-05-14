@@ -7,10 +7,11 @@ import 'package:app_ql_chi_tieu_nhom/provider/UserProvider.dart';
 import 'package:app_ql_chi_tieu_nhom/views/thongtinnhom.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/nguoidung.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
-
+  
   @override
   State<Home> createState() => _HomeState();
 }
@@ -90,7 +91,7 @@ class _HomeState extends State<Home> {
     } else if (index == 0) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
+        MaterialPageRoute(builder: (context) => PaymentHistoryScreen(nguoiDung: _currentUser!),),
       );
     } else if (index == 2) {
       Navigator.push(

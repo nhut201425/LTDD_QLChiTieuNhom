@@ -57,4 +57,21 @@ class ChiTietChiTieuDBHelper {
       return ChiTietChiTieu.fromMap(maps[i]);
     });
   }
+  // ✅ Thêm hàm lấy tất cả chi tiết chi tiêu
+  Future<List<ChiTietChiTieu>> getAllChiTiet() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('ChiTietChiTieu');
+    return maps.map((e) => ChiTietChiTieu.fromMap(e)).toList();
+  }
+
+  // ✅ Thêm hàm cập nhật trạng thái chi tiết chi tiêu
+  Future<int> updateChiTiet(ChiTietChiTieu ct) async {
+    final db = await database;
+    return await db.update(
+      'ChiTietChiTieu',
+      ct.toMap(),
+      where: 'ID_ChiTieu = ? AND U_ID = ?',
+      whereArgs: [ct.idChiTieu, ct.uId],
+    );
+  }
 }

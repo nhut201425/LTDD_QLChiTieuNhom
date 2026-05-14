@@ -27,7 +27,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } else if (index == 0) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const PaymentHistoryScreen()),
+        MaterialPageRoute(builder: (context) => PaymentHistoryScreen(nguoiDung: _currentUser!)),
       );
     } else if (index == 2) {
       Navigator.push(

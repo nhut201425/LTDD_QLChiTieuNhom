@@ -96,7 +96,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     if (index == 0) {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const PaymentHistoryScreen()),
+        MaterialPageRoute(builder: (_) => PaymentHistoryScreen(nguoiDung: _currentUser!)),
       );
     } else if (index == 1) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const Home()));
